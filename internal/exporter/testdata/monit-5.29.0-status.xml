@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monit><server><version>5.29.0</version></server>
+  <service type="0"><name>disk</name><monitor>1</monitor>
+    <read><bytesgeneric><count>12</count><total>7000</total></bytesgeneric></read>
+    <write><bytesgeneric><count>0</count><total>5000000000</total></bytesgeneric></write>
+  </service>
+</monit>

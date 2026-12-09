@@ -1,0 +1,195 @@
+# HELP monit_daemon_http_port Configured TCP port of the Monit HTTP server.
+# TYPE monit_daemon_http_port gauge
+monit_daemon_http_port 2812
+# HELP monit_daemon_http_tls_enabled Whether Monit has enabled TLS on its HTTP listener.
+# TYPE monit_daemon_http_tls_enabled gauge
+monit_daemon_http_tls_enabled 1
+# HELP monit_daemon_info Monit release information.
+# TYPE monit_daemon_info gauge
+monit_daemon_info{version="6.1.0"} 1
+# HELP monit_daemon_poll_interval_seconds Configured Monit polling interval in seconds.
+# TYPE monit_daemon_poll_interval_seconds gauge
+monit_daemon_poll_interval_seconds 5
+# HELP monit_daemon_start_delay_seconds Configured delay before the first poll in seconds.
+# TYPE monit_daemon_start_delay_seconds gauge
+monit_daemon_start_delay_seconds 3
+# HELP monit_daemon_start_timestamp_seconds Start time of the Monit daemon in Unix seconds.
+# TYPE monit_daemon_start_timestamp_seconds gauge
+monit_daemon_start_timestamp_seconds 1000
+# HELP monit_daemon_uptime_seconds Monit daemon uptime in seconds.
+# TYPE monit_daemon_uptime_seconds gauge
+monit_daemon_uptime_seconds 90
+# HELP monit_exporter_service_check Indicates the status field from Monit.
+# TYPE monit_exporter_service_check gauge
+monit_exporter_service_check{service_monitor_status="0",service_name="dir",service_type="Directory"} 0
+monit_exporter_service_check{service_monitor_status="0",service_name="fifo",service_type="Fifo"} 0
+monit_exporter_service_check{service_monitor_status="0",service_name="file",service_type="File"} 0
+monit_exporter_service_check{service_monitor_status="0",service_name="net",service_type="Network"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="fs",service_type="Filesystem"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="sys",service_type="System"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="worker",service_type="Process"} 3
+# HELP monit_exporter_up Indicates whether the Monit endpoint is reachable (1) or not (0).
+# TYPE monit_exporter_up gauge
+monit_exporter_up 1
+# HELP monit_platform_cpus Number of CPUs reported by Monit.
+# TYPE monit_platform_cpus gauge
+monit_platform_cpus 8
+# HELP monit_platform_memory_bytes Physical memory capacity in bytes.
+# TYPE monit_platform_memory_bytes gauge
+monit_platform_memory_bytes 1.048576e+06
+# HELP monit_platform_swap_bytes Swap capacity in bytes.
+# TYPE monit_platform_swap_bytes gauge
+monit_platform_swap_bytes 0
+# HELP monit_service_collected_timestamp_seconds Time of the Monit service sample in Unix seconds.
+# TYPE monit_service_collected_timestamp_seconds gauge
+monit_service_collected_timestamp_seconds{service_name="worker"} 2000.25
+# HELP monit_service_file_hard_links Number of hard links to the monitored object.
+# TYPE monit_service_file_hard_links gauge
+monit_service_file_hard_links{service_name="dir"} 2
+# HELP monit_service_file_size_bytes Size of the monitored file in bytes.
+# TYPE monit_service_file_size_bytes gauge
+monit_service_file_size_bytes{service_name="file"} 0
+# HELP monit_service_file_timestamp_seconds File timestamp in Unix seconds by timestamp kind.
+# TYPE monit_service_file_timestamp_seconds gauge
+monit_service_file_timestamp_seconds{kind="access",service_name="file"} 120
+monit_service_file_timestamp_seconds{kind="change",service_name="file"} 121
+monit_service_file_timestamp_seconds{kind="modify",service_name="file"} 122
+# HELP monit_service_filesystem_io_seconds_per_second Time spent on filesystem I/O in seconds per second.
+# TYPE monit_service_filesystem_io_seconds_per_second gauge
+monit_service_filesystem_io_seconds_per_second{kind="read",service_name="fs"} 0.125
+monit_service_filesystem_io_seconds_per_second{kind="write",service_name="fs"} 0
+# HELP monit_service_gid Numeric owner group ID.
+# TYPE monit_service_gid gauge
+monit_service_gid{service_name="dir"} 100
+monit_service_gid{service_name="worker"} 102
+# HELP monit_service_io_bytes_per_second I/O rate in bytes per second.
+# TYPE monit_service_io_bytes_per_second gauge
+monit_service_io_bytes_per_second{direction="read",kind="generic",service_name="worker"} 3
+monit_service_io_bytes_per_second{direction="read",kind="physical",service_name="worker"} 0
+# HELP monit_service_io_bytes_total Cumulative I/O bytes reported by Monit.
+# TYPE monit_service_io_bytes_total counter
+monit_service_io_bytes_total{direction="read",kind="generic",service_name="worker"} 5
+monit_service_io_bytes_total{direction="read",kind="physical",service_name="worker"} 5e+09
+# HELP monit_service_io_operations_per_second I/O operations per second.
+# TYPE monit_service_io_operations_per_second gauge
+monit_service_io_operations_per_second{direction="read",service_name="worker"} 2
+monit_service_io_operations_per_second{direction="write",service_name="fs"} 4
+# HELP monit_service_io_operations_total Cumulative I/O operations reported by Monit.
+# TYPE monit_service_io_operations_total counter
+monit_service_io_operations_total{direction="read",service_name="worker"} 8
+monit_service_io_operations_total{direction="write",service_name="fs"} 30
+# HELP monit_service_monitor_mode Monit service monitoring mode code.
+# TYPE monit_service_monitor_mode gauge
+monit_service_monitor_mode{service_name="worker"} 1
+# HELP monit_service_network_link_up Whether the monitored link is up.
+# TYPE monit_service_network_link_up gauge
+monit_service_network_link_up{service_name="net"} 0
+# HELP monit_service_on_reboot Monit service reboot policy code.
+# TYPE monit_service_on_reboot gauge
+monit_service_on_reboot{service_name="worker"} 2
+# HELP monit_service_pending_action Monit pending action code.
+# TYPE monit_service_pending_action gauge
+monit_service_pending_action{service_name="worker"} 0
+# HELP monit_service_permission_bits File permission bits decoded from Monit's octal mode.
+# TYPE monit_service_permission_bits gauge
+monit_service_permission_bits{service_name="dir"} 488
+monit_service_permission_bits{service_name="fifo"} 384
+# HELP monit_service_process_children Number of child processes reported by Monit.
+# TYPE monit_service_process_children gauge
+monit_service_process_children{service_name="worker"} 2
+# HELP monit_service_process_effective_uid Numeric effective user ID of the process.
+# TYPE monit_service_process_effective_uid gauge
+monit_service_process_effective_uid{service_name="worker"} 101
+# HELP monit_service_process_fd_limit Process file descriptor limit.
+# TYPE monit_service_process_fd_limit gauge
+monit_service_process_fd_limit{kind="hard",service_name="worker"} 512
+monit_service_process_fd_limit{kind="soft",service_name="worker"} 256
+# HELP monit_service_process_memory_ratio Fraction of system memory used by the process or process tree.
+# TYPE monit_service_process_memory_ratio gauge
+monit_service_process_memory_ratio{scope="process",service_name="worker"} 0
+monit_service_process_memory_ratio{scope="process_and_children",service_name="worker"} 0.015
+# HELP monit_service_process_open_fds Open file descriptors for the process or process tree.
+# TYPE monit_service_process_open_fds gauge
+monit_service_process_open_fds{scope="process",service_name="worker"} 12
+monit_service_process_open_fds{scope="process_and_children",service_name="worker"} 18
+# HELP monit_service_process_parent_pid Parent process ID.
+# TYPE monit_service_process_parent_pid gauge
+monit_service_process_parent_pid{service_name="worker"} 1
+# HELP monit_service_process_pid Process ID reported by Monit.
+# TYPE monit_service_process_pid gauge
+monit_service_process_pid{service_name="worker"} 72
+# HELP monit_service_process_threads Number of threads in the process.
+# TYPE monit_service_process_threads gauge
+monit_service_process_threads{service_name="worker"} 4
+# HELP monit_service_schedule_cycle_counter Current cycle in a skip-cycle schedule.
+# TYPE monit_service_schedule_cycle_counter gauge
+monit_service_schedule_cycle_counter{service_name="worker"} 2
+# HELP monit_service_schedule_cycles Number of cycles in a skip-cycle schedule.
+# TYPE monit_service_schedule_cycles gauge
+monit_service_schedule_cycles{service_name="worker"} 5
+# HELP monit_service_schedule_type Monit schedule type code for a nondefault schedule.
+# TYPE monit_service_schedule_type gauge
+monit_service_schedule_type{service_name="worker"} 1
+# HELP monit_service_status_hint Legacy Monit status hint bitmap.
+# TYPE monit_service_status_hint gauge
+monit_service_status_hint{service_name="worker"} 2
+# HELP monit_service_system_boot_timestamp_seconds System boot time in Unix seconds.
+# TYPE monit_service_system_boot_timestamp_seconds gauge
+monit_service_system_boot_timestamp_seconds{service_name="sys"} 100
+# HELP monit_service_system_cpu_system_percent CPU usage in kernel space (percent).
+# TYPE monit_service_system_cpu_system_percent gauge
+monit_service_system_cpu_system_percent{service_monitor_status="1",service_name="sys",service_type="System"} 8
+# HELP monit_service_system_cpu_usage_ratio Fraction of CPU time in the reported mode.
+# TYPE monit_service_system_cpu_usage_ratio gauge
+monit_service_system_cpu_usage_ratio{mode="guest",service_name="sys"} 0.04
+monit_service_system_cpu_usage_ratio{mode="guestnice",service_name="sys"} 0
+monit_service_system_cpu_usage_ratio{mode="hardirq",service_name="sys"} 0.01
+monit_service_system_cpu_usage_ratio{mode="nice",service_name="sys"} 0.012
+monit_service_system_cpu_usage_ratio{mode="softirq",service_name="sys"} 0.02
+monit_service_system_cpu_usage_ratio{mode="steal",service_name="sys"} 0.03
+monit_service_system_cpu_usage_ratio{mode="system",service_name="sys"} 0.08
+monit_service_system_cpu_usage_ratio{mode="user",service_name="sys"} 0.255
+# HELP monit_service_system_cpu_user_percent CPU usage in user space (percent).
+# TYPE monit_service_system_cpu_user_percent gauge
+monit_service_system_cpu_user_percent{service_monitor_status="1",service_name="sys",service_type="System"} 25.5
+# HELP monit_service_system_cpu_wait_percent CPU usage waiting for I/O (percent).
+# TYPE monit_service_system_cpu_wait_percent gauge
+monit_service_system_cpu_wait_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_file_descriptors System file descriptors by allocation or limit.
+# TYPE monit_service_system_file_descriptors gauge
+monit_service_system_file_descriptors{kind="allocated",service_name="sys"} 42
+monit_service_system_file_descriptors{kind="maximum",service_name="sys"} 2048
+monit_service_system_file_descriptors{kind="unused",service_name="sys"} 7
+# HELP monit_service_system_loadavg_01 1-minute load average for system-based services.
+# TYPE monit_service_system_loadavg_01 gauge
+monit_service_system_loadavg_01{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_loadavg_05 5-minute load average for system-based services.
+# TYPE monit_service_system_loadavg_05 gauge
+monit_service_system_loadavg_05{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_loadavg_15 15-minute load average for system-based services.
+# TYPE monit_service_system_loadavg_15 gauge
+monit_service_system_loadavg_15{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_memory_usage_kilobytes Memory usage in kilobytes for system-based services.
+# TYPE monit_service_system_memory_usage_kilobytes gauge
+monit_service_system_memory_usage_kilobytes{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_memory_usage_percent Memory usage percentage for system-based services.
+# TYPE monit_service_system_memory_usage_percent gauge
+monit_service_system_memory_usage_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_swap_pages_per_second Swap pages transferred per second.
+# TYPE monit_service_system_swap_pages_per_second gauge
+monit_service_system_swap_pages_per_second{direction="in",service_name="sys"} 13
+monit_service_system_swap_pages_per_second{direction="out",service_name="sys"} 0
+# HELP monit_service_system_swap_usage_kilobytes Swap usage in kilobytes for system-based services.
+# TYPE monit_service_system_swap_usage_kilobytes gauge
+monit_service_system_swap_usage_kilobytes{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_swap_usage_percent Swap usage percentage for system-based services.
+# TYPE monit_service_system_swap_usage_percent gauge
+monit_service_system_swap_usage_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_uid Numeric owner user ID.
+# TYPE monit_service_uid gauge
+monit_service_uid{service_name="dir"} 0
+monit_service_uid{service_name="worker"} 100
+# HELP monit_service_uptime_seconds Process or system uptime in seconds.
+# TYPE monit_service_uptime_seconds gauge
+monit_service_uptime_seconds{service_name="sys"} 1234
+monit_service_uptime_seconds{service_name="worker"} 60

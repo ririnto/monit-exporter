@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monit incarnation="1000" version="6.1.0">
+  <server><uptime>90</uptime><poll>5</poll><startdelay>3</startdelay><httpd><port>2812</port><ssl>1</ssl></httpd></server>
+  <platform><cpu>8</cpu><memory>1024</memory><swap>0</swap></platform>
+  <services>
+    <service name="sys"><type>5</type><monitor>1</monitor>
+      <uptime>1234</uptime><boottime>100</boottime>
+      <filedescriptors><allocated>42</allocated><unused>7</unused><maximum>2048</maximum></filedescriptors>
+      <system><cpu><user>25.5</user><system>8.0</system><nice>1.2</nice><hardirq>1.0</hardirq><softirq>2.0</softirq><steal>3.0</steal><guest>4.0</guest><guestnice>0</guestnice></cpu>
+        <paging><in>13</in><out>0</out></paging></system>
+    </service>
+    <service name="worker"><type>3</type><monitor>1</monitor><pid>72</pid><ppid>1</ppid><uid>100</uid><euid>101</euid><gid>102</gid>
+      <collected_sec>2000</collected_sec><collected_usec>250000</collected_usec><status>3</status><status_hint>2</status_hint>
+      <monitormode>1</monitormode><onreboot>2</onreboot><pendingaction>0</pendingaction><every><type>1</type><counter>2</counter><number>5</number></every>
+      <uptime>60</uptime><threads>4</threads><children>2</children><memory><percent>0</percent><percenttotal>1.5</percenttotal></memory>
+      <filedescriptors><open>12</open><opentotal>18</opentotal><limit><soft>256</soft><hard>512</hard></limit></filedescriptors>
+      <read><bytes><count>0</count><total>5000000000</total></bytes><bytesgeneric><count>3</count><total>5</total></bytesgeneric><operations><count>2</count><total>8</total></operations></read>
+    </service>
+    <service name="fs"><type>0</type><monitor>1</monitor><write><operations><count>4</count><total>30</total></operations></write>
+      <servicetime><read>125.0</read><write>0.0</write></servicetime></service>
+    <service name="dir"><type>1</type><mode>750</mode><uid>0</uid><gid>100</gid><hardlink>2</hardlink></service>
+    <service name="file"><type>2</type><size>0</size><timestamps><access>120</access><change>121</change><modify>122</modify></timestamps></service>
+    <service name="fifo"><type>6</type><mode>600</mode></service>
+    <service name="net"><type>8</type><link><state>0</state><speed>-1</speed><duplex>-1</duplex>
+      <download><bytes><now>-1</now><total>-1</total></bytes></download></link></service>
+  </services>
+</monit>

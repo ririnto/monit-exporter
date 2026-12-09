@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monit>
+  <server><version>5.9</version></server>
+  <service type="0"><name>fs</name><flags>256</flags></service>
+  <service type="2"><name>café</name><mode>640</mode><timestamp>100</timestamp></service>
+</monit>
