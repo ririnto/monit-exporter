@@ -105,10 +105,29 @@ Use `/_status?format=xml&level=full` (the default) or `/_status2?format=xml&leve
 Both XML layouts produce the same series without extra flags.
 Each scrape uses only the fields Monit reports for that release, platform, and service configuration.
 
-#### Existing metrics
+#### Breaking metric schema migration
 
-These established families remain gauges with their original labels and units.
-In the table, **service labels** means `service_name`, `service_type`, and `service_monitor_status`.
+The `monit_service_` prefix applies to both columns of metric names below.
+Update PromQL queries, dashboards, and alert rules to use the replacement names and convert thresholds by the same factor as sample values.
+All other series are unchanged.
+In the tables below, **service labels** means `service_name`, `service_type`, and `service_monitor_status`.
+
+| Old metric suffix | Replacement suffix | Value and threshold conversion | Labels |
+| --- | --- | --- | --- |
+| `network_speed_bits_per_second` | `network_speed_bytes_per_second` | Bits per second to bytes per second: divide by 8 | `service_name` |
+| `permission_bits` | `permission_mode` | Same integer permission mode | `service_name` |
+| `filesystem_flag_bits` | `filesystem_flags` | Same integer flags | `service_name` |
+| `inode_total` | `inode_capacity` | Same inode count gauge | Service labels |
+| `system_memory_usage_kilobytes` | `system_memory_usage_bytes` | 1024-byte units to bytes: multiply by 1024 | Service labels |
+| `system_swap_usage_kilobytes` | `system_swap_usage_bytes` | 1024-byte units to bytes: multiply by 1024 | Service labels |
+| `block_usage_bytes` (removed) | `filesystem_used_bytes` (existing) | MiB to bytes: multiply by 1048576 | Service labels → `service_name` only |
+| `block_total_bytes` (removed) | `filesystem_capacity_bytes` (existing) | MiB to bytes: multiply by 1048576 | Service labels → `service_name` only |
+
+Only the two block replacements change labels, so update selectors and joins that used `service_type` or `service_monitor_status` with those gauges.
+The exporter omits each filesystem byte sample when Monit omits the corresponding `block/usage` or `block/total` XML value.
+
+#### Core gauges
+
 Both `service_name` and `check_name` carry the XML service name. `service_type` uses the names in the coverage table or `unknown` for an unrecognized type code.
 `service_monitor_status` is the decimal string from `<monitor>`. Monit defines `0` as unmonitored, `1` as monitored, `2` as initializing, and `4` as the waiting flag in `src/monit.h`.
 A failed fetch or parse leaves only `monit_exporter_up` among the Monit families. [Metric definitions and collection](internal/exporter/exporter.go)
@@ -122,11 +141,9 @@ A failed fetch or parse leaves only `monit_exporter_up` among the Monit families
 | `monit_service_mem_bytes` | `check_name`, `type` | `memory/kilobyte` for `process`, `memory/kilobytetotal` for `process_and_children`. Both are multiplied by 1024. |
 | `monit_service_write_bytes_per_second` | `check_name` | `write/bytes/count`, in bytes per second. |
 | `monit_service_write_cumulative_bytes` | `check_name` | `write/bytes/total`, in bytes, exposed as a gauge. |
-| `monit_service_block_usage_bytes` | Service labels | Raw `block/usage`. Monit emits MiB, and the exporter forwards the number unchanged. |
-| `monit_service_block_total_bytes` | Service labels | Raw `block/total`, also in MiB. |
 | `monit_service_block_usage_percent` | Service labels | `block/percent`, on Monit's percentage scale. |
 | `monit_service_inode_usage` | Service labels | `inode/usage`, the used inode count. |
-| `monit_service_inode_total` | Service labels | `inode/total`, the total inode count. |
+| `monit_service_inode_capacity` | Service labels | `inode/total`, the total inode count. |
 | `monit_service_inode_usage_percent` | Service labels | `inode/percent`, on Monit's percentage scale. |
 | `monit_service_port_response_seconds` | Service labels | `port/responsetime` in seconds, including Monit's `-1` if a check is unavailable. The last `<port>` supplies the response time when several are present. |
 | `monit_service_system_loadavg_01` | Service labels | `system/load/avg01`, the one-minute load average. |
@@ -136,13 +153,14 @@ A failed fetch or parse leaves only `monit_exporter_up` among the Monit families
 | `monit_service_system_cpu_system_percent` | Service labels | `system/cpu/system` percentage. |
 | `monit_service_system_cpu_wait_percent` | Service labels | `system/cpu/wait` percentage. |
 | `monit_service_system_memory_usage_percent` | Service labels | `system/memory/percent`. |
-| `monit_service_system_memory_usage_kilobytes` | Service labels | `system/memory/kilobyte`, in 1024-byte units. |
+| `monit_service_system_memory_usage_bytes` | Service labels | `system/memory/kilobyte` multiplied by 1024. |
 | `monit_service_system_swap_usage_percent` | Service labels | `system/swap/percent`. |
-| `monit_service_system_swap_usage_kilobytes` | Service labels | `system/swap/kilobyte`, in 1024-byte units. |
+| `monit_service_system_swap_usage_bytes` | Service labels | `system/swap/kilobyte` multiplied by 1024. |
 
 The four legacy process resource families require `Process` and emit only finite, nonnegative values, including zero. The total CPU and memory series include descendants.
 For Linux and macOS, the reviewed 5.26.0 sources use physical I/O for process `write/bytes`. The later serializers put physical I/O in `write/bytes` and generic I/O in `write/bytesgeneric`.
-Block, inode, port, and system gauges depend on their enclosing XML element. With an enclosing element present, missing numeric children emit zero.
+The block percentage, inode, port, and system gauges in this table depend on their enclosing XML element.
+With an enclosing element present, missing numeric children emit zero.
 Monit 6.1.0 computes the legacy `<status>` and `<status_hint>` bitmaps from detailed events. See `src/event.h` and `src/event.c` in the [6.1.0 source][inventory-monit-610] for the bit and event definitions.
 
 #### Service coverage
@@ -158,9 +176,9 @@ Braces list alternative metric suffixes, not Prometheus labels.
 | Every service | `service_{collected_timestamp_seconds,status_hint,monitor_mode,on_reboot,pending_action}` | Collection time includes microseconds; the remaining values are Monit's numeric codes. |
 | Nondefault schedules | `service_schedule_{type,cycle_counter,cycles}` | Schedule type and, for skip-cycle schedules, current and configured cycle counts. |
 | Detailed events | `service_event_state` | One series per numeric `event_id` in `errors/event`; it disappears when Monit clears the event. |
-| Filesystem (0) | `service_filesystem_{used_bytes,capacity_bytes,flag_bits,io_seconds_per_second}` | Migrate byte-based alerts to `used_bytes` and `capacity_bytes`; `flag_bits` is the older numeric flag field. |
+| Filesystem (0) | `service_filesystem_{used_bytes,capacity_bytes,flags,io_seconds_per_second}` | Used and total capacity are in bytes, and `flags` is the integer reported by older Monit releases. |
 | Filesystem timings | `service_filesystem_io_seconds_per_second` | `kind` is `read`, `write`, `wait`, or `run`; XML reports milliseconds per second, not latency per operation. |
-| Filesystem, directory (1), file (2), FIFO (6) | `service_{permission_bits,uid,gid}` | Permission bits are numeric, e.g. octal `750` is decimal `488`. |
+| Filesystem, directory (1), file (2), FIFO (6) | `service_{permission_mode,uid,gid}` | The permission mode is an integer, so octal `750` is exposed as decimal `488`. |
 | Directory, file, FIFO | `service_file_{hard_links,timestamp_seconds}` | Timestamp `kind` is `access`, `change`, `modify`, or `legacy` for the old single timestamp. |
 | File | `service_file_size_bytes` | Current file length. |
 | Process (3) | `service_{uptime_seconds,uid,gid}`, `service_process_{parent_pid,effective_uid,threads,children}` | Lifecycle, ownership, and counts. |
@@ -169,7 +187,9 @@ Braces list alternative metric suffixes, not Prometheus labels.
 | Connections, including remote host (4) | `service_probe_{available,response_seconds,port,certificate_validity_seconds}` | `kind` is `port`, `icmp`, or `unix`; `probe` is the 1-based XML position within that kind and service. |
 | System (5) | `service_uptime_seconds`, `service_system_{boot_timestamp_seconds,file_descriptors,cpu_usage_ratio,swap_pages_per_second}` | Descriptor `kind` is `allocated`, `unused`, or `maximum`; CPU `mode` is the XML mode name; paging `direction` is `in` or `out`. |
 | Program (7) | `service_program_{started_timestamp_seconds,exit_status}` | Last run reported by Monit, including zero and signed exit statuses. |
-| Network (8) | `service_network_{link_up,speed_bits_per_second,full_duplex}` | A known down or half-duplex link reports `0`; unknown link values do not produce samples. |
+| Network (8) | `service_network_{link_up,speed_bytes_per_second,full_duplex}` | Link speed is in bytes per second. |
+| | | A known down or half-duplex link reports `0` for the corresponding gauge. |
+| | | The exporter omits unknown link values. |
 | Network traffic | `service_network_{bytes,packets,errors}_per_second`, `service_network_{bytes,packets,errors}_total` | `direction` is `download` or `upload`. |
 
 The new I/O and traffic `_total` families are counters and may reset after a restart.
@@ -356,7 +376,9 @@ curl http://localhost:9388/metrics
 기본 `/_status`와 `/_status2` 모두 `?format=xml&level=full`을 사용하면 같은 지표를 제공합니다.
 파일시스템, 디렉터리, 파일, 프로세스, 원격 호스트, 시스템, FIFO, 프로그램, 네트워크의 숫자 상태와 데몬·플랫폼 정보를 수집합니다.
 [지표 목록](#service-coverage)에서 이름, 단위, 라벨을 확인할 수 있습니다.
-기존 `monit_service_block_*_bytes`는 호환성을 위해 MiB 값을 유지하므로 바이트 단위 대시보드에는 `monit_service_filesystem_used_bytes`와 `monit_service_filesystem_capacity_bytes`를 사용하세요.
+업그레이드할 때는 [메트릭 마이그레이션 표](#breaking-metric-schema-migration)에 따라 쿼리, 대시보드, 알림 규칙의 이름과 임계값을 바꾸세요.
+삭제된 블록 사용량과 용량 지표는 각각 `monit_service_filesystem_used_bytes`와 `monit_service_filesystem_capacity_bytes`로 바꾸고 기존 MiB 임계값에 1048576을 곱하세요.
+두 파일시스템 지표의 라벨은 `service_name`뿐이며, Monit XML에 해당 값이 없으면 샘플을 노출하지 않습니다.
 포트·ICMP·Unix 소켓은 종류별 번호로 구분하며 실패한 검사는 지연 시간 대신 `monit_service_probe_available` 값 `0`으로 표시합니다.
 프로그램 출력, 요청 내용, 자격 증명은 내보내지 않습니다.
 

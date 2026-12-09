@@ -43,6 +43,9 @@ monit_platform_swap_bytes 0
 # HELP monit_service_collected_timestamp_seconds Time of the Monit service sample in Unix seconds.
 # TYPE monit_service_collected_timestamp_seconds gauge
 monit_service_collected_timestamp_seconds{service_name="worker"} 2000.25
+# HELP monit_service_cpu_perc CPU usage percentage for a Monit process check.
+# TYPE monit_service_cpu_perc gauge
+monit_service_cpu_perc{check_name="worker",type="percentage"} 2.5
 # HELP monit_service_file_hard_links Number of hard links to the monitored object.
 # TYPE monit_service_file_hard_links gauge
 monit_service_file_hard_links{service_name="dir"} 2
@@ -66,10 +69,12 @@ monit_service_gid{service_name="worker"} 102
 # TYPE monit_service_io_bytes_per_second gauge
 monit_service_io_bytes_per_second{direction="read",kind="generic",service_name="worker"} 3
 monit_service_io_bytes_per_second{direction="read",kind="physical",service_name="worker"} 0
+monit_service_io_bytes_per_second{direction="write",kind="physical",service_name="worker"} 40
 # HELP monit_service_io_bytes_total Cumulative I/O bytes reported by Monit.
 # TYPE monit_service_io_bytes_total counter
 monit_service_io_bytes_total{direction="read",kind="generic",service_name="worker"} 5
 monit_service_io_bytes_total{direction="read",kind="physical",service_name="worker"} 5e+09
+monit_service_io_bytes_total{direction="write",kind="physical",service_name="worker"} 800
 # HELP monit_service_io_operations_per_second I/O operations per second.
 # TYPE monit_service_io_operations_per_second gauge
 monit_service_io_operations_per_second{direction="read",service_name="worker"} 2
@@ -78,6 +83,9 @@ monit_service_io_operations_per_second{direction="write",service_name="fs"} 4
 # TYPE monit_service_io_operations_total counter
 monit_service_io_operations_total{direction="read",service_name="worker"} 8
 monit_service_io_operations_total{direction="write",service_name="fs"} 30
+# HELP monit_service_mem_bytes Memory usage in bytes for a Monit process check.
+# TYPE monit_service_mem_bytes gauge
+monit_service_mem_bytes{check_name="worker",type="process"} 262144
 # HELP monit_service_monitor_mode Monit service monitoring mode code.
 # TYPE monit_service_monitor_mode gauge
 monit_service_monitor_mode{service_name="worker"} 1
@@ -90,10 +98,10 @@ monit_service_on_reboot{service_name="worker"} 2
 # HELP monit_service_pending_action Monit pending action code.
 # TYPE monit_service_pending_action gauge
 monit_service_pending_action{service_name="worker"} 0
-# HELP monit_service_permission_bits File permission bits decoded from Monit's octal mode.
-# TYPE monit_service_permission_bits gauge
-monit_service_permission_bits{service_name="dir"} 488
-monit_service_permission_bits{service_name="fifo"} 384
+# HELP monit_service_permission_mode File permission bits decoded from Monit's octal mode.
+# TYPE monit_service_permission_mode gauge
+monit_service_permission_mode{service_name="dir"} 488
+monit_service_permission_mode{service_name="fifo"} 384
 # HELP monit_service_process_children Number of child processes reported by Monit.
 # TYPE monit_service_process_children gauge
 monit_service_process_children{service_name="worker"} 2
@@ -169,9 +177,9 @@ monit_service_system_loadavg_05{service_monitor_status="1",service_name="sys",se
 # HELP monit_service_system_loadavg_15 15-minute load average for system-based services.
 # TYPE monit_service_system_loadavg_15 gauge
 monit_service_system_loadavg_15{service_monitor_status="1",service_name="sys",service_type="System"} 0
-# HELP monit_service_system_memory_usage_kilobytes Memory usage in kilobytes for system-based services.
-# TYPE monit_service_system_memory_usage_kilobytes gauge
-monit_service_system_memory_usage_kilobytes{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_memory_usage_bytes Memory usage in bytes for system-based services.
+# TYPE monit_service_system_memory_usage_bytes gauge
+monit_service_system_memory_usage_bytes{service_monitor_status="1",service_name="sys",service_type="System"} 1572864
 # HELP monit_service_system_memory_usage_percent Memory usage percentage for system-based services.
 # TYPE monit_service_system_memory_usage_percent gauge
 monit_service_system_memory_usage_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
@@ -179,9 +187,9 @@ monit_service_system_memory_usage_percent{service_monitor_status="1",service_nam
 # TYPE monit_service_system_swap_pages_per_second gauge
 monit_service_system_swap_pages_per_second{direction="in",service_name="sys"} 13
 monit_service_system_swap_pages_per_second{direction="out",service_name="sys"} 0
-# HELP monit_service_system_swap_usage_kilobytes Swap usage in kilobytes for system-based services.
-# TYPE monit_service_system_swap_usage_kilobytes gauge
-monit_service_system_swap_usage_kilobytes{service_monitor_status="1",service_name="sys",service_type="System"} 0
+# HELP monit_service_system_swap_usage_bytes Swap usage in bytes for system-based services.
+# TYPE monit_service_system_swap_usage_bytes gauge
+monit_service_system_swap_usage_bytes{service_monitor_status="1",service_name="sys",service_type="System"} 32768
 # HELP monit_service_system_swap_usage_percent Swap usage percentage for system-based services.
 # TYPE monit_service_system_swap_usage_percent gauge
 monit_service_system_swap_usage_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
@@ -193,3 +201,9 @@ monit_service_uid{service_name="worker"} 100
 # TYPE monit_service_uptime_seconds gauge
 monit_service_uptime_seconds{service_name="sys"} 1234
 monit_service_uptime_seconds{service_name="worker"} 60
+# HELP monit_service_write_bytes_per_second Disk write rate in bytes per second for a Monit process check.
+# TYPE monit_service_write_bytes_per_second gauge
+monit_service_write_bytes_per_second{check_name="worker"} 40
+# HELP monit_service_write_cumulative_bytes Cumulative disk bytes written as reported by Monit for a process check.
+# TYPE monit_service_write_cumulative_bytes gauge
+monit_service_write_cumulative_bytes{check_name="worker"} 800

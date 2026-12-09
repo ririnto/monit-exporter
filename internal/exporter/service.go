@@ -29,7 +29,7 @@ var (
 	scheduleCounter  = gauge("service_schedule_cycle_counter", "Current cycle in a skip-cycle schedule.", "service_name")
 	scheduleNumber   = gauge("service_schedule_cycles", "Number of cycles in a skip-cycle schedule.", "service_name")
 	eventState       = gauge("service_event_state", "Monit state code of a reported service event.", "service_name", "event_id")
-	permissions      = gauge("service_permission_bits", "File permission bits decoded from Monit's octal mode.", "service_name")
+	permissions      = gauge("service_permission_mode", "File permission bits decoded from Monit's octal mode.", "service_name")
 	uid              = gauge("service_uid", "Numeric owner user ID.", "service_name")
 	gid              = gauge("service_gid", "Numeric owner group ID.", "service_name")
 	fileLinks        = gauge("service_file_hard_links", "Number of hard links to the monitored object.", "service_name")
