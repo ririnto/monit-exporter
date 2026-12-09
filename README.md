@@ -233,7 +233,7 @@ The tests compare successive `/metrics` responses, including a recovered event, 
 - The registry also includes the client library's Go runtime metrics and, on non-Darwin platforms, process metrics for the exporter itself.
   `promhttp_metric_handler_requests_total` counts completed scrapes by `code` (HTTP status), and `promhttp_metric_handler_requests_in_flight` gauges current scrapes without labels. [HTTP server](cmd/serve.go), [Prometheus handler instrumentation][inventory-prom-handler]
 - Each scrape emits const metrics from one report, without retaining the previous samples.
-- The [Taskfile](Taskfile.yaml) provides build, test, and lint commands. [Pull request CI](.github/workflows/test.yaml) runs the Go suite and pinned `golangci-lint`. Tests use `httptest`, Prometheus exposition comparisons, and a built CLI subprocess. [Go test command][inventory-go-test], [Prometheus exposition formats][inventory-prom-formats]
+- The [Taskfile](Taskfile.yaml) provides build, test, and lint commands. [Pull request CI](.github/workflows/test.yaml) runs the Go suite and pinned `golangci-lint`. CI also builds pinned Monit 5.0, 5.0.3, 5.29.0, 6.0.0, and 6.1.0 releases and scrapes each daemon with the exporter CLI. The Go suite uses `httptest`, Prometheus exposition comparisons, and a built CLI subprocess. [Go test command][inventory-go-test], [Prometheus exposition formats][inventory-prom-formats]
 - The [release workflow](.github/workflows/deploy.yaml) runs GoReleaser on `v*` tag pushes. The [GoReleaser configuration](.goreleaser.yaml) builds with `CGO_ENABLED=0` for Linux, macOS, and Windows on `amd64` and `arm64`. [GitHub Actions workflow syntax][inventory-actions]
 
 [inventory-monit-early]: https://snapshot.debian.org/package/monit/
