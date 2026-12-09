@@ -28,7 +28,7 @@ func TestExporter_ScrapeStatusMetrics(t *testing.T) {
 	registry.MustRegister(exp)
 	server := httptest.NewServer(promhttp.HandlerFor(registry, promhttp.HandlerOpts{}))
 	defer server.Close()
-	for fixture := range slices.Values([]string{"monit-6.1.0-status", "monit-6.1.0-status-next", "monit-6.1.0-status2", "monit-5.9-status", "monit-5.29.0-status"}) {
+	for fixture := range slices.Values([]string{"monit-6.1.0-status", "monit-6.1.0-status-next", "monit-6.1.0-status2", "monit-5.0.3-status", "monit-5.9-status", "monit-5.29.0-status"}) {
 		t.Run(fixture, func(t *testing.T) {
 			xml, err := os.ReadFile("testdata/" + fixture + ".xml")
 			if err != nil {

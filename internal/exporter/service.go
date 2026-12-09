@@ -80,7 +80,9 @@ func (ch samples) service(s *monit.Service) {
 	ch.number(scheduleCounter, s.ScheduleCounter, s.Name)
 	ch.number(scheduleNumber, s.ScheduleNumber, s.Name)
 	for event := range slices.Values(s.Events) {
-		ch.number(eventState, event.State, s.Name, strconv.Itoa(int(event.ID)))
+		if id, err := strconv.ParseUint(event.ID, 10, 16); err == nil {
+			ch.number(eventState, event.State, s.Name, strconv.FormatUint(id, 10))
+		}
 	}
 	ch.probes(s.Name, "port", s.Ports)
 	ch.probes(s.Name, "icmp", s.ICMP)
@@ -121,8 +123,8 @@ func (ch samples) service(s *monit.Service) {
 func (ch samples) probes(name, kind string, checks []monit.Probe) {
 	for i, p := range checks {
 		labels := []string{name, kind, strconv.Itoa(i + 1)}
-		if p.Response != nil {
-			switch v := *p.Response; {
+		if v, err := strconv.ParseFloat(strings.TrimSpace(p.Response), 64); err == nil {
+			switch {
 			case v == -1:
 				ch.set(probeAvailable, 0, labels...)
 			case v >= 0 && !math.IsInf(v, 1):

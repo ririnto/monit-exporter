@@ -21,12 +21,6 @@ monit_daemon_start_timestamp_seconds 1000
 monit_daemon_uptime_seconds 90
 # HELP monit_exporter_service_check Indicates the status field from Monit.
 # TYPE monit_exporter_service_check gauge
-monit_exporter_service_check{service_monitor_status="0",service_name="dir",service_type="Directory"} 0
-monit_exporter_service_check{service_monitor_status="0",service_name="fifo",service_type="Fifo"} 0
-monit_exporter_service_check{service_monitor_status="0",service_name="file",service_type="File"} 0
-monit_exporter_service_check{service_monitor_status="0",service_name="net",service_type="Network"} 0
-monit_exporter_service_check{service_monitor_status="1",service_name="fs",service_type="Filesystem"} 0
-monit_exporter_service_check{service_monitor_status="1",service_name="sys",service_type="System"} 0
 monit_exporter_service_check{service_monitor_status="1",service_name="worker",service_type="Process"} 3
 # HELP monit_exporter_up Indicates whether the Monit endpoint is reachable (1) or not (0).
 # TYPE monit_exporter_up gauge
@@ -160,29 +154,14 @@ monit_service_system_cpu_usage_ratio{mode="user",service_name="sys"} 0.255
 # HELP monit_service_system_cpu_user_percent CPU usage in user space (percent).
 # TYPE monit_service_system_cpu_user_percent gauge
 monit_service_system_cpu_user_percent{service_monitor_status="1",service_name="sys",service_type="System"} 25.5
-# HELP monit_service_system_cpu_wait_percent CPU usage waiting for I/O (percent).
-# TYPE monit_service_system_cpu_wait_percent gauge
-monit_service_system_cpu_wait_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
 # HELP monit_service_system_file_descriptors System file descriptors by allocation or limit.
 # TYPE monit_service_system_file_descriptors gauge
 monit_service_system_file_descriptors{kind="allocated",service_name="sys"} 42
 monit_service_system_file_descriptors{kind="maximum",service_name="sys"} 2048
 monit_service_system_file_descriptors{kind="unused",service_name="sys"} 7
-# HELP monit_service_system_loadavg_01 1-minute load average for system-based services.
-# TYPE monit_service_system_loadavg_01 gauge
-monit_service_system_loadavg_01{service_monitor_status="1",service_name="sys",service_type="System"} 0
-# HELP monit_service_system_loadavg_05 5-minute load average for system-based services.
-# TYPE monit_service_system_loadavg_05 gauge
-monit_service_system_loadavg_05{service_monitor_status="1",service_name="sys",service_type="System"} 0
-# HELP monit_service_system_loadavg_15 15-minute load average for system-based services.
-# TYPE monit_service_system_loadavg_15 gauge
-monit_service_system_loadavg_15{service_monitor_status="1",service_name="sys",service_type="System"} 0
 # HELP monit_service_system_memory_usage_bytes Memory usage in bytes for system-based services.
 # TYPE monit_service_system_memory_usage_bytes gauge
 monit_service_system_memory_usage_bytes{service_monitor_status="1",service_name="sys",service_type="System"} 1572864
-# HELP monit_service_system_memory_usage_percent Memory usage percentage for system-based services.
-# TYPE monit_service_system_memory_usage_percent gauge
-monit_service_system_memory_usage_percent{service_monitor_status="1",service_name="sys",service_type="System"} 0
 # HELP monit_service_system_swap_pages_per_second Swap pages transferred per second.
 # TYPE monit_service_system_swap_pages_per_second gauge
 monit_service_system_swap_pages_per_second{direction="in",service_name="sys"} 13
