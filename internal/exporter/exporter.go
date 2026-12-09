@@ -55,14 +55,14 @@ func (ch samples) scaled(m metric, raw string, scale float64, labels ...string) 
 func (ch samples) number(m metric, raw string, labels ...string) { ch.scaled(m, raw, 1, labels...) }
 
 // Exporter collects each scrape from a single Monit report.
-type Exporter struct{ cfg *config.Config }
+type Exporter struct{ client *monit.Client }
 
 // NewExporter creates a new Exporter using the given Config.
 func NewExporter(cfg *config.Config) (*Exporter, error) {
 	if cfg == nil {
 		return nil, ErrNilConfig
 	}
-	return &Exporter{cfg}, nil
+	return &Exporter{client: monit.NewClient(*cfg)}, nil
 }
 
 // Describe reports the fixed schema without contacting Monit.
@@ -75,7 +75,7 @@ func (e *Exporter) Describe(ch chan<- *prometheus.Desc) {
 // Collect emits a snapshot. A failed scrape has no samples from previous reports.
 func (e *Exporter) Collect(ch chan<- prometheus.Metric) {
 	out := samples(ch)
-	data, err := monit.FetchMonitStatus(e.cfg)
+	data, err := e.client.FetchStatus()
 	if err != nil {
 		logrus.Errorf("Exporter.Collect: %v", err)
 		out.set(up, 0)

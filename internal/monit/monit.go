@@ -19,50 +19,56 @@ import (
 	"golang.org/x/net/html/charset"
 )
 
-// FetchMonitStatus sends an HTTP GET request to the Monit endpoint and returns the response body.
-func FetchMonitStatus(cfg *config.Config) ([]byte, error) {
-	logrus.Debugf("FetchMonitStatus: IgnoreSSL=%t", cfg.IgnoreSSL)
+// Client fetches status from one configured Monit endpoint.
+type Client struct {
+	cfg  config.Config
+	http http.Client
+}
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
+// NewClient creates a connection pool scoped to this target and its TLS settings.
+func NewClient(cfg config.Config) *Client {
+	return &Client{cfg: cfg, http: http.Client{
+		Timeout: 5 * time.Second,
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{InsecureSkipVerify: cfg.IgnoreSSL},
+			IdleConnTimeout: 90 * time.Second,
+		},
+	}}
+}
 
-	req, err := http.NewRequestWithContext(ctx, "GET", cfg.MonitScrapeURI, nil)
+// FetchStatus requests a fresh XML report, reusing an idle connection if possible.
+func (c *Client) FetchStatus() ([]byte, error) {
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, c.cfg.MonitScrapeURI, nil)
 	if err != nil {
 		err = redactRequestURL(err)
-		logrus.Errorf("FetchMonitStatus: failed to create HTTP request: %v", err)
+		logrus.Errorf("FetchStatus: failed to create HTTP request: %v", err)
 		return nil, fmt.Errorf("unable to create request: %w", err)
 	}
-	req.SetBasicAuth(cfg.MonitUser, cfg.MonitPassword)
+	req.SetBasicAuth(c.cfg.MonitUser, c.cfg.MonitPassword)
 
-	tr := &http.Transport{
-		TLSClientConfig: &tls.Config{InsecureSkipVerify: cfg.IgnoreSSL},
-	}
-	client := &http.Client{Transport: tr}
-
-	logrus.Debug("FetchMonitStatus: sending request to Monit")
-	resp, err := client.Do(req)
+	resp, err := c.http.Do(req)
 	if err != nil {
 		err = redactRequestURL(err)
-		logrus.Errorf("FetchMonitStatus: HTTP request failed: %v", err)
+		logrus.Errorf("FetchStatus: HTTP request failed: %v", err)
 		return nil, fmt.Errorf("unable to fetch Monit status: %w", err)
 	}
 	defer func() {
 		if cerr := resp.Body.Close(); cerr != nil {
-			logrus.Warnf("FetchMonitStatus: failed to close response body: %v", cerr)
+			logrus.Warnf("FetchStatus: failed to close response body: %v", cerr)
 		}
 	}()
 
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		logrus.Errorf("FetchMonitStatus: non-2xx status code: %d", resp.StatusCode)
+		logrus.Errorf("FetchStatus: non-2xx status code: %d", resp.StatusCode)
 		return nil, fmt.Errorf("monit returned non-2xx status code: %d", resp.StatusCode)
 	}
 
 	data, err := io.ReadAll(resp.Body)
 	if err != nil {
-		logrus.Errorf("FetchMonitStatus: failed to read response body: %v", err)
+		logrus.Errorf("FetchStatus: failed to read response body: %v", err)
 		return nil, fmt.Errorf("unable to read Monit status: %w", err)
 	}
-	logrus.Debugf("FetchMonitStatus: successfully received response (%d bytes)", len(data))
+	logrus.Debugf("FetchStatus: successfully received response (%d bytes)", len(data))
 	return data, nil
 }
 

@@ -51,27 +51,31 @@ func TestRedactRequestURL_PreservesOtherCause(t *testing.T) {
 	}
 }
 
-// TestFetchMonitStatus_Success checks if FetchMonitStatus can retrieve mock XML successfully.
-func TestFetchMonitStatus_Success(t *testing.T) {
-	t.Log("Testing FetchMonitStatus with a mock server providing valid XML")
-
-	mockXML := `<?xml version="1.0"?><monit><server><version>5.26.0</version></server></monit>`
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		_, _ = fmt.Fprint(w, mockXML)
+func TestClient_FetchStatusReusesConnection(t *testing.T) {
+	t.Parallel()
+	peers := make(chan string, 2)
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		peers <- r.RemoteAddr
+		_, _ = fmt.Fprint(w, `<monit><server><version>6.1.0</version></server></monit>`)
 	}))
 	defer server.Close()
 
-	cfg := &config.Config{MonitScrapeURI: server.URL, IgnoreSSL: false}
-	data, err := FetchMonitStatus(cfg)
-	if err != nil {
-		t.Fatalf("FetchMonitStatus returned error: %v", err)
+	client := NewClient(config.Config{MonitScrapeURI: server.URL, IgnoreSSL: true})
+	for range 2 {
+		data, err := client.FetchStatus()
+		if err != nil || !strings.Contains(string(data), "<version>6.1.0</version>") {
+			t.Fatalf("FetchStatus returned %q, %v", data, err)
+		}
 	}
-	if len(data) == 0 {
-		t.Errorf("Expected non-empty data, got empty")
+	if len(peers) != 2 {
+		t.Fatalf("received %d requests, want 2", len(peers))
+	}
+	if first, second := <-peers, <-peers; first != second {
+		t.Errorf("consecutive requests used different connections: %s, %s", first, second)
 	}
 }
 
-func TestFetchMonitStatus_Non2xx(t *testing.T) {
+func TestClient_FetchStatusNon2xx(t *testing.T) {
 	t.Parallel()
 
 	for _, test := range []struct {
@@ -98,7 +102,7 @@ func TestFetchMonitStatus_Non2xx(t *testing.T) {
 			}))
 			defer server.Close()
 
-			data, err := FetchMonitStatus(&config.Config{MonitScrapeURI: server.URL})
+			data, err := NewClient(config.Config{MonitScrapeURI: server.URL}).FetchStatus()
 			if err == nil || !strings.Contains(err.Error(), strconv.Itoa(test.status)) {
 				t.Errorf("expected the error to identify HTTP status %d, got %v", test.status, err)
 			}
