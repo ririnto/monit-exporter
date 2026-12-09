@@ -5,7 +5,7 @@ import "github.com/ririnto/monit-exporter/internal/monit"
 var (
 	fsUsed          = gauge("service_filesystem_used_bytes", "Used filesystem capacity converted from MiB to bytes.", "service_name")
 	fsCapacity      = gauge("service_filesystem_capacity_bytes", "Total filesystem capacity converted from MiB to bytes.", "service_name")
-	fsFlags         = gauge("service_filesystem_flag_bits", "Numeric filesystem flags reported by older Monit releases.", "service_name")
+	fsFlags         = gauge("service_filesystem_flags", "Numeric filesystem flags reported by older Monit releases.", "service_name")
 	fsServiceTime   = gauge("service_filesystem_io_seconds_per_second", "Time spent on filesystem I/O in seconds per second.", "service_name", "kind")
 	ioBytes         = counter("service_io_bytes_total", "Cumulative I/O bytes reported by Monit.", "service_name", "direction", "kind")
 	ioBytesRate     = gauge("service_io_bytes_per_second", "I/O rate in bytes per second.", "service_name", "direction", "kind")
@@ -24,7 +24,7 @@ var (
 	cpuRatio        = gauge("service_system_cpu_usage_ratio", "Fraction of CPU time in the reported mode.", "service_name", "mode")
 	paging          = gauge("service_system_swap_pages_per_second", "Swap pages transferred per second.", "service_name", "direction")
 	networkUp       = gauge("service_network_link_up", "Whether the monitored link is up.", "service_name")
-	networkSpeed    = gauge("service_network_speed_bits_per_second", "Reported link speed in bits per second.", "service_name")
+	networkSpeed    = gauge("service_network_speed_bytes_per_second", "Reported link speed in bytes per second.", "service_name")
 	networkDuplex   = gauge("service_network_full_duplex", "Whether the monitored link is full duplex.", "service_name")
 	netBytes        = counter("service_network_bytes_total", "Cumulative bytes transferred by the interface.", "service_name", "direction")
 	netBytesRate    = gauge("service_network_bytes_per_second", "Interface throughput in bytes per second.", "service_name", "direction")
@@ -114,7 +114,7 @@ func (ch samples) system(s *monit.Service) {
 
 func (ch samples) network(s *monit.Service) {
 	ch.number(networkUp, s.Link.State, s.Name)
-	ch.number(networkSpeed, s.Link.Speed, s.Name)
+	ch.scaled(networkSpeed, s.Link.Speed, 1.0/8, s.Name)
 	ch.number(networkDuplex, s.Link.Duplex, s.Name)
 	ch.traffic(s.Name, "download", s.Link.Download)
 	ch.traffic(s.Name, "upload", s.Link.Upload)

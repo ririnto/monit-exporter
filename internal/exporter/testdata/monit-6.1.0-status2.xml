@@ -7,12 +7,14 @@
       <uptime>1234</uptime><boottime>100</boottime>
       <filedescriptors><allocated>42</allocated><unused>7</unused><maximum>2048</maximum></filedescriptors>
       <system><cpu><user>25.5</user><system>8.0</system><nice>1.2</nice><hardirq>1.0</hardirq><softirq>2.0</softirq><steal>3.0</steal><guest>4.0</guest><guestnice>0</guestnice></cpu>
+        <memory><kilobyte>1536</kilobyte></memory><swap><kilobyte>32</kilobyte></swap>
         <paging><in>13</in><out>0</out></paging></system>
     </service>
     <service name="worker"><type>3</type><monitor>1</monitor><pid>72</pid><ppid>1</ppid><uid>100</uid><euid>101</euid><gid>102</gid>
       <collected_sec>2000</collected_sec><collected_usec>250000</collected_usec><status>3</status><status_hint>2</status_hint>
       <monitormode>1</monitormode><onreboot>2</onreboot><pendingaction>0</pendingaction><every><type>1</type><counter>2</counter><number>5</number></every>
-      <uptime>60</uptime><threads>4</threads><children>2</children><memory><percent>0</percent><percenttotal>1.5</percenttotal></memory>
+      <uptime>60</uptime><threads>4</threads><children>2</children><memory><percent>0</percent><percenttotal>1.5</percenttotal><kilobyte>256</kilobyte></memory>
+      <cpu><percent>2.5</percent></cpu><write><bytes><count>40</count><total>800</total></bytes></write>
       <filedescriptors><open>12</open><opentotal>18</opentotal><limit><soft>256</soft><hard>512</hard></limit></filedescriptors>
       <read><bytes><count>0</count><total>5000000000</total></bytes><bytesgeneric><count>3</count><total>5</total></bytesgeneric><operations><count>2</count><total>8</total></operations></read>
     </service>

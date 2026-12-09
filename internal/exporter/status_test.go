@@ -39,6 +39,13 @@ func TestExporter_ScrapeStatusMetrics(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			problems, err := testutil.GatherAndLint(registry)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for problem := range slices.Values(problems) {
+				t.Errorf("%s: %s", problem.Metric, problem.Text)
+			}
 			if err := testutil.ScrapeAndCompare(server.URL+"/metrics", bytes.NewReader(expected)); err != nil {
 				t.Fatal(err)
 			}
