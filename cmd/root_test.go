@@ -9,10 +9,12 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"syscall"
 	"testing"
 	"time"
 
@@ -196,14 +198,7 @@ func TestCLI(t *testing.T) {
 			{name: "invalid URI", path: "/_status%zz", ignoreSSL: "--ignore-ssl=true", wantUp: "0", wantCause: "invalid URL escape"},
 		} {
 			t.Run(test.name, func(t *testing.T) {
-				listener, err := net.Listen("tcp", "127.0.0.1:0")
-				if err != nil {
-					t.Fatalf("allocate exporter address: %v", err)
-				}
-				address := listener.Addr().String()
-				if err := listener.Close(); err != nil {
-					t.Fatalf("release exporter address: %v", err)
-				}
+				address := loopbackAddress(t)
 
 				ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
 				defer cancel()
@@ -279,4 +274,82 @@ func TestCLI(t *testing.T) {
 			})
 		}
 	})
+
+	t.Run("SIGTERM drains an active scrape", func(t *testing.T) {
+		if runtime.GOOS == "windows" {
+			t.Skip("Windows does not deliver SIGTERM to this process")
+		}
+		ctx, cancel := context.WithTimeout(t.Context(), 12*time.Second)
+		defer cancel()
+		address := loopbackAddress(t)
+		process := make(chan *os.Process, 1)
+		target := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if err := (<-process).Signal(syscall.SIGTERM); err != nil {
+				t.Errorf("signal exporter: %v", err)
+				return
+			}
+			// Complete the upstream response only after shutdown has closed the listener.
+			for {
+				conn, err := net.DialTimeout("tcp", address, 100*time.Millisecond)
+				if err != nil {
+					break
+				}
+				_ = conn.Close()
+				select {
+				case <-r.Context().Done():
+					return
+				case <-time.After(10 * time.Millisecond):
+				}
+			}
+			_, _ = io.WriteString(w, `<monit><server><version>6.1.0</version></server></monit>`)
+		}))
+		defer target.Close()
+		command := exec.CommandContext(ctx, binary, "serve", "--listen-address", address, "--monit-scrape-uri", target.URL)
+		if err := command.Start(); err != nil {
+			t.Fatal(err)
+		}
+		process <- command.Process
+		defer func() {
+			cancel()
+			if command.ProcessState == nil {
+				_ = command.Wait()
+			}
+		}()
+		req, err := http.NewRequestWithContext(ctx, http.MethodGet, "http://"+address+"/metrics", nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for {
+			resp, err := http.DefaultClient.Do(req)
+			if errors.Is(err, syscall.ECONNREFUSED) && ctx.Err() == nil {
+				time.Sleep(10 * time.Millisecond)
+				continue
+			}
+			if err != nil {
+				t.Fatalf("in-flight scrape: %v", err)
+			}
+			body, err := io.ReadAll(resp.Body)
+			_ = resp.Body.Close()
+			if err != nil || resp.StatusCode != http.StatusOK || !bytes.Contains(body, []byte("monit_exporter_up 1\n")) {
+				t.Fatalf("incomplete scrape: status %d, read error %v", resp.StatusCode, err)
+			}
+			break
+		}
+		if err := command.Wait(); err != nil {
+			t.Fatalf("exporter exit: %v", err)
+		}
+	})
+}
+
+func loopbackAddress(t *testing.T) string {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("allocate exporter address: %v", err)
+	}
+	address := listener.Addr().String()
+	if err := listener.Close(); err != nil {
+		t.Fatalf("release exporter address: %v", err)
+	}
+	return address
 }

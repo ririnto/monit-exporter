@@ -2,7 +2,6 @@ package cmd
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -97,24 +96,22 @@ func (serveCommand) Run(cli *commandLine) error {
 	})
 
 	server := &http.Server{Addr: cfg.ListenAddress, Handler: commonLogHandler(mux)}
-	shutdownCh := make(chan os.Signal, 1)
-	signal.Notify(shutdownCh, os.Interrupt, syscall.SIGTERM)
-	go func() {
-		sig := <-shutdownCh
-		logrus.Infof("Received shutdown signal: %v. Attempting to stop Monit Exporter gracefully...", sig)
-		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-		defer cancel()
-		if err := server.Shutdown(ctx); err != nil {
-			logrus.Errorf("Graceful shutdown failed: %v", err)
-		} else {
-			logrus.Info("Server shut down gracefully")
-		}
-	}()
-
+	signals, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	serveErr := make(chan error, 1)
 	logrus.Infof("Starting Monit Exporter on %s", cfg.ListenAddress)
-	if err := server.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
-		logrus.Errorf("Failed to start server: %v", err)
+	go func() { serveErr <- server.ListenAndServe() }()
+	select {
+	case err := <-serveErr:
 		return fmt.Errorf("failed to start server: %w", err)
+	case <-signals.Done():
+		stop()
+		logrus.Info("Shutting down Monit Exporter")
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := server.Shutdown(ctx); err != nil {
+		return fmt.Errorf("graceful shutdown failed: %w", err)
 	}
 	logrus.Info("Monit Exporter stopped")
 	return nil
