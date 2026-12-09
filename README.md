@@ -230,6 +230,7 @@ The tests compare successive `/metrics` responses, including a recovered event, 
 - `monit-exporter serve` uses CLI flags, listens on `localhost:9388` by default, and serves `/metrics` through `promhttp`.
   It fetches one Monit target on demand with Basic Auth, a five-second timeout, and TLS verification enabled by default.
   HTTP or XML failures set `monit_exporter_up` to `0` while the exporter can still answer the scrape. [CLI](cmd/root.go), [HTTP server](cmd/serve.go), [Monit client](internal/monit/monit.go), [Prometheus exporter guidance][inventory-prom-exporters]
+- On SIGTERM or interrupt, the exporter stops accepting connections and waits up to five seconds for in-flight HTTP requests to finish.
 - The registry also includes the client library's Go runtime metrics and, on non-Darwin platforms, process metrics for the exporter itself.
   `promhttp_metric_handler_requests_total` counts completed scrapes by `code` (HTTP status), and `promhttp_metric_handler_requests_in_flight` gauges current scrapes without labels. [HTTP server](cmd/serve.go), [Prometheus handler instrumentation][inventory-prom-handler]
 - Each scrape fetches a fresh report without retaining previous samples. The exporter reuses HTTP connections when the Monit endpoint supports keep-alive; idle connections expire after 90 seconds.
