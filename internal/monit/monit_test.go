@@ -132,7 +132,7 @@ func TestParseMonitStatus_Format2(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if report.Server.Version != "6.1.0" || report.Server.Incarnation != "120" || len(report.Services) != 1 || report.Services[0].Name != "worker" || report.Services[0].Type != 3 {
+	if report.Server.Version != "6.1.0" || report.Server.Incarnation != "120" || len(report.Services) != 1 || report.Services[0].Name != "worker" || report.Services[0].Type != Process {
 		t.Fatalf("unexpected report: %+v", report)
 	}
 }

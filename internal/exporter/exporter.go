@@ -91,6 +91,9 @@ func (e *Exporter) Collect(ch chan<- prometheus.Metric) {
 	out.daemon(&report)
 	for i := range report.Services {
 		s := &report.Services[i]
+		if s.Name == "" {
+			continue
+		}
 		out.legacy(s)
 		out.service(s)
 	}

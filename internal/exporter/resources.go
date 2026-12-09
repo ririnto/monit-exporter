@@ -1,6 +1,10 @@
 package exporter
 
-import "github.com/ririnto/monit-exporter/internal/monit"
+import (
+	"strings"
+
+	"github.com/ririnto/monit-exporter/internal/monit"
+)
 
 var (
 	fsUsed          = gauge("service_filesystem_used_bytes", "Used filesystem capacity converted from MiB to bytes.", "service_name")
@@ -36,12 +40,9 @@ var (
 
 func (ch samples) filesystem(s *monit.Service) {
 	if b := s.Block; b != nil {
-		if b.Usage != nil && *b.Usage >= 0 {
-			ch.set(fsUsed, *b.Usage*1048576, s.Name)
-		}
-		if b.Total != nil && *b.Total >= 0 {
-			ch.set(fsCapacity, *b.Total*1048576, s.Name)
-		}
+		// Early 5.x appended " MB" to values already measured in MiB.
+		ch.scaled(fsUsed, strings.TrimSuffix(strings.TrimSpace(b.Usage), " MB"), 1048576, s.Name)
+		ch.scaled(fsCapacity, strings.TrimSuffix(strings.TrimSpace(b.Total), " MB"), 1048576, s.Name)
 	}
 	ch.number(fsFlags, s.Flags, s.Name)
 	ch.io(s.Name, "read", s.Read, "device")
@@ -93,14 +94,9 @@ func (ch samples) system(s *monit.Service) {
 	ch.number(systemFD, s.Unused, s.Name, "unused")
 	ch.number(systemFD, s.Maximum, s.Name, "maximum")
 	if sys := s.System; sys != nil {
-		for _, mode := range [...]struct {
-			name    string
-			percent *float64
-		}{{"user", sys.User}, {"system", sys.System}, {"wait", sys.Wait}} {
-			if mode.percent != nil {
-				ch.set(cpuRatio, *mode.percent/100, s.Name, mode.name)
-			}
-		}
+		ch.scaled(cpuRatio, sys.User, .01, s.Name, "user")
+		ch.scaled(cpuRatio, sys.System, .01, s.Name, "system")
+		ch.scaled(cpuRatio, sys.Wait, .01, s.Name, "wait")
 		ch.scaled(cpuRatio, sys.Nice, .01, s.Name, "nice")
 		ch.scaled(cpuRatio, sys.HardIRQ, .01, s.Name, "hardirq")
 		ch.scaled(cpuRatio, sys.SoftIRQ, .01, s.Name, "softirq")

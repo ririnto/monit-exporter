@@ -31,3 +31,33 @@ jobs:
 
       - name: Check Go formatting and lint
         run: go tool golangci-lint run --config .golangci.yaml ./...
+
+  monit:
+    name: Monit ${{ matrix.version }} scrape
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        version:
+          - "5.0"
+          - "5.0.3"
+          - "5.29.0"
+          - "6.0.0"
+          - "6.1.0"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7.1.0
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Install Monit build dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -y bison flex libfl-dev libarchive-tools
+      - name: Build exporter
+        run: go build -o "$RUNNER_TEMP/monit-exporter" .
+      - name: Scrape the Monit daemon
+        env:
+          MONIT_VERSION: ${{ matrix.version }}
+        run: bash .github/scripts/scrape-monit.sh

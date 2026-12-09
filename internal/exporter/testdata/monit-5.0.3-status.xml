@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<monit><server><version>5.0.3</version></server>
+  <service type="0"><name>disk</name><status>0</status><monitor>1</monitor>
+    <block><percent>18.8</percent><usage>1.5 MB</usage><total>8.0 MB</total></block>
+  </service>
+  <service type="5"><name>sys</name><status>0</status><monitor>1</monitor><system>
+    <load><avg01>1.0</avg01><avg05>2.0</avg05><avg15>3.0</avg15></load>
+    <cpu><user>25.0</user><system>5.0</system><wait>0.0</wait></cpu>
+    <memory><percent>12.5</percent><kilobyte>2048</kilobyte></memory>
+  </system></service>
+</monit>

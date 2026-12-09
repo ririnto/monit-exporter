@@ -23,35 +23,52 @@ type Monit struct {
 }
 
 // ServiceType is the numeric service type on the Monit wire.
-type ServiceType int
+type ServiceType string
 
 // These codes follow the Service_Type enum in Monit.
 const (
-	Filesystem ServiceType = iota
-	Directory
-	File
-	Process
-	Host
-	System
-	FIFO
-	Program
-	Network
+	Filesystem ServiceType = "0"
+	Directory  ServiceType = "1"
+	File       ServiceType = "2"
+	Process    ServiceType = "3"
+	Host       ServiceType = "4"
+	System     ServiceType = "5"
+	FIFO       ServiceType = "6"
+	Program    ServiceType = "7"
+	Network    ServiceType = "8"
 )
 
 func (t ServiceType) String() string {
-	names := [...]string{Filesystem: "Filesystem", Directory: "Directory", File: "File", Process: "Process", Host: "Remote host", System: "System", FIFO: "Fifo", Program: "Program", Network: "Network"}
-	if t < 0 || int(t) >= len(names) {
+	switch t {
+	case Filesystem:
+		return "Filesystem"
+	case Directory:
+		return "Directory"
+	case File:
+		return "File"
+	case Process:
+		return "Process"
+	case Host:
+		return "Remote host"
+	case System:
+		return "System"
+	case FIFO:
+		return "Fifo"
+	case Program:
+		return "Program"
+	case Network:
+		return "Network"
+	default:
 		return "unknown"
 	}
-	return names[t]
 }
 
 // Service contains the fields used by the exporter, without request or command text.
 type Service struct {
 	Type            ServiceType `xml:"type,attr"`
 	Name            string      `xml:"name"`
-	Status          int         `xml:"status"`
-	Monitor         int         `xml:"monitor"`
+	Status          string      `xml:"status"`
+	Monitor         string      `xml:"monitor"`
 	StatusHint      string      `xml:"status_hint"`
 	CollectedSec    string      `xml:"collected_sec"`
 	CollectedUsec   string      `xml:"collected_usec"`
@@ -62,7 +79,7 @@ type Service struct {
 	ScheduleCounter string      `xml:"every>counter"`
 	ScheduleNumber  string      `xml:"every>number"`
 	Events          []struct {
-		ID    uint16 `xml:"id,attr"`
+		ID    string `xml:"id,attr"`
 		State string `xml:"state,attr"`
 	} `xml:"errors>event"`
 	Mode      string `xml:"mode"`
@@ -77,14 +94,14 @@ type Service struct {
 	Modify    string `xml:"timestamps>modify"`
 	Flags     string `xml:"flags"`
 	Block     *struct {
-		Usage   *float64 `xml:"usage"`
-		Total   *float64 `xml:"total"`
-		Percent float64  `xml:"percent"`
+		Usage   string `xml:"usage"`
+		Total   string `xml:"total"`
+		Percent string `xml:"percent"`
 	} `xml:"block"`
 	Inode *struct {
-		Usage   int64   `xml:"usage"`
-		Total   int64   `xml:"total"`
-		Percent float64 `xml:"percent"`
+		Usage   string `xml:"usage"`
+		Total   string `xml:"total"`
+		Percent string `xml:"percent"`
 	} `xml:"inode"`
 	PID                  string  `xml:"pid"`
 	PPID                 string  `xml:"ppid"`
@@ -117,24 +134,24 @@ type Service struct {
 	ProgramStarted       string  `xml:"program>started"`
 	ProgramStatus        string  `xml:"program>status"`
 	System               *struct {
-		Avg01         float64  `xml:"load>avg01"`
-		Avg05         float64  `xml:"load>avg05"`
-		Avg15         float64  `xml:"load>avg15"`
-		User          *float64 `xml:"cpu>user"`
-		System        *float64 `xml:"cpu>system"`
-		Wait          *float64 `xml:"cpu>wait"`
-		Nice          string   `xml:"cpu>nice"`
-		HardIRQ       string   `xml:"cpu>hardirq"`
-		SoftIRQ       string   `xml:"cpu>softirq"`
-		Steal         string   `xml:"cpu>steal"`
-		Guest         string   `xml:"cpu>guest"`
-		GuestNice     string   `xml:"cpu>guestnice"`
-		MemoryPercent float64  `xml:"memory>percent"`
-		MemoryKB      int64    `xml:"memory>kilobyte"`
-		SwapPercent   float64  `xml:"swap>percent"`
-		SwapKB        int64    `xml:"swap>kilobyte"`
-		PageIn        string   `xml:"paging>in"`
-		PageOut       string   `xml:"paging>out"`
+		Avg01         string `xml:"load>avg01"`
+		Avg05         string `xml:"load>avg05"`
+		Avg15         string `xml:"load>avg15"`
+		User          string `xml:"cpu>user"`
+		System        string `xml:"cpu>system"`
+		Wait          string `xml:"cpu>wait"`
+		Nice          string `xml:"cpu>nice"`
+		HardIRQ       string `xml:"cpu>hardirq"`
+		SoftIRQ       string `xml:"cpu>softirq"`
+		Steal         string `xml:"cpu>steal"`
+		Guest         string `xml:"cpu>guest"`
+		GuestNice     string `xml:"cpu>guestnice"`
+		MemoryPercent string `xml:"memory>percent"`
+		MemoryKB      string `xml:"memory>kilobyte"`
+		SwapPercent   string `xml:"swap>percent"`
+		SwapKB        string `xml:"swap>kilobyte"`
+		PageIn        string `xml:"paging>in"`
+		PageOut       string `xml:"paging>out"`
 	} `xml:"system"`
 	Link struct {
 		State    string  `xml:"state"`
@@ -147,9 +164,9 @@ type Service struct {
 
 // Probe is a single result in Monit's ordered list for each check kind.
 type Probe struct {
-	Response        *float64 `xml:"responsetime"`
-	Port            string   `xml:"portnumber"`
-	CertificateDays string   `xml:"certificate>valid"`
+	Response        string `xml:"responsetime"`
+	Port            string `xml:"portnumber"`
+	CertificateDays string `xml:"certificate>valid"`
 }
 
 // IO holds disk throughput and operation counts for one direction.

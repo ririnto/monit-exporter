@@ -34,8 +34,6 @@ var (
 )
 
 func (ch samples) legacy(s *monit.Service) {
-	labels := []string{s.Name, s.Type.String(), strconv.Itoa(s.Monitor)}
-	ch.set(status, float64(s.Status), labels...)
 	if s.Type == monit.Process {
 		if pid, err := strconv.ParseInt(strings.TrimSpace(s.PID), 10, 32); err == nil && pid > 0 {
 			ch.set(processPID, float64(pid), s.Name)
@@ -47,34 +45,35 @@ func (ch samples) legacy(s *monit.Service) {
 		ch.number(processWriteRate, s.Write.Bytes.Rate, s.Name)
 		ch.number(processWriteBytes, s.Write.Bytes.Total, s.Name)
 	}
+	monitor, err := strconv.Atoi(strings.TrimSpace(s.Monitor))
+	if err != nil || s.Type == "" {
+		return
+	}
+	labels := []string{s.Name, s.Type.String(), strconv.Itoa(monitor)}
+	if v, err := strconv.ParseInt(strings.TrimSpace(s.Status), 10, 64); err == nil {
+		ch.set(status, float64(v), labels...)
+	}
 	if b := s.Block; b != nil {
-		ch.set(blockPercent, b.Percent, labels...)
+		ch.number(blockPercent, b.Percent, labels...)
 	}
 	if n := s.Inode; n != nil {
-		ch.set(inodeUsage, float64(n.Usage), labels...)
-		ch.set(inodeCapacity, float64(n.Total), labels...)
-		ch.set(inodePercent, n.Percent, labels...)
+		ch.number(inodeUsage, n.Usage, labels...)
+		ch.number(inodeCapacity, n.Total, labels...)
+		ch.number(inodePercent, n.Percent, labels...)
 	}
 	if len(s.Ports) > 0 {
-		ch.set(portResponseTime, zeroIfMissing(s.Ports[len(s.Ports)-1].Response), labels...)
+		ch.number(portResponseTime, s.Ports[len(s.Ports)-1].Response, labels...)
 	}
 	if sys := s.System; sys != nil {
-		ch.set(systemLoadAvg01, sys.Avg01, labels...)
-		ch.set(systemLoadAvg05, sys.Avg05, labels...)
-		ch.set(systemLoadAvg15, sys.Avg15, labels...)
-		ch.set(systemCPUUser, zeroIfMissing(sys.User), labels...)
-		ch.set(systemCPUSystem, zeroIfMissing(sys.System), labels...)
-		ch.set(systemCPUWait, zeroIfMissing(sys.Wait), labels...)
-		ch.set(systemMemPercent, sys.MemoryPercent, labels...)
-		ch.set(systemMemBytes, float64(sys.MemoryKB)*1024, labels...)
-		ch.set(systemSwapPercent, sys.SwapPercent, labels...)
-		ch.set(systemSwapBytes, float64(sys.SwapKB)*1024, labels...)
+		ch.number(systemLoadAvg01, sys.Avg01, labels...)
+		ch.number(systemLoadAvg05, sys.Avg05, labels...)
+		ch.number(systemLoadAvg15, sys.Avg15, labels...)
+		ch.number(systemCPUUser, sys.User, labels...)
+		ch.number(systemCPUSystem, sys.System, labels...)
+		ch.number(systemCPUWait, sys.Wait, labels...)
+		ch.number(systemMemPercent, sys.MemoryPercent, labels...)
+		ch.scaled(systemMemBytes, sys.MemoryKB, 1024, labels...)
+		ch.number(systemSwapPercent, sys.SwapPercent, labels...)
+		ch.scaled(systemSwapBytes, sys.SwapKB, 1024, labels...)
 	}
-}
-
-func zeroIfMissing(v *float64) float64 {
-	if v == nil {
-		return 0
-	}
-	return *v
 }

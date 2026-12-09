@@ -7,7 +7,7 @@
       <uptime>1234</uptime><boottime>100</boottime>
       <filedescriptors><allocated>42</allocated><unused>7</unused><maximum>2048</maximum></filedescriptors>
       <system><cpu><user>25.5</user><system>8.0</system><nice>1.2</nice><hardirq>1.0</hardirq><softirq>2.0</softirq><steal>3.0</steal><guest>4.0</guest><guestnice>0</guestnice></cpu>
-        <memory><kilobyte>1536</kilobyte></memory><swap><kilobyte>32</kilobyte></swap>
+        <memory><kilobyte>1536</kilobyte></memory><swap><percent>0</percent><kilobyte>32</kilobyte></swap>
         <paging><in>13</in><out>0</out></paging></system>
     </service>
     <service name="worker"><type>3</type><monitor>1</monitor><pid>72</pid><ppid>1</ppid><uid>100</uid><euid>101</euid><gid>102</gid>

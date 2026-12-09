@@ -101,15 +101,16 @@ Without `format=xml`, Monit serves the status as plain text.
 
 ### Metrics inventory
 
-Use `/_status?format=xml&level=full` (the default) or `/_status2?format=xml&level=full`.
-Both XML layouts produce the same series without extra flags.
-Each scrape uses only the fields Monit reports for that release, platform, and service configuration.
+The exporter targets Monit 5.x and 6.x. Use `/_status?format=xml&level=full` (the default) across both major versions.
+Use `/_status2?format=xml&level=full` only on releases that provide it; the earliest 5.x releases have only `/_status`.
+Both XML layouts use the same metric names. Each scrape emits only the values and labels available in that response.
+An absent or empty measurement produces no series; an explicit zero is reported. No version switch is needed.
 
 #### Breaking metric schema migration
 
 The `monit_service_` prefix applies to both columns of metric names below.
 Update PromQL queries, dashboards, and alert rules to use the replacement names and convert thresholds by the same factor as sample values.
-All other series are unchanged.
+All other metric names are unchanged.
 In the tables below, **service labels** means `service_name`, `service_type`, and `service_monitor_status`.
 
 | Old metric suffix | Replacement suffix | Value and threshold conversion | Labels |
@@ -135,7 +136,7 @@ A failed fetch or parse leaves only `monit_exporter_up` among the Monit families
 | Metric | Labels | Value |
 | --- | --- | --- |
 | `monit_exporter_up` | None | `1` after a successful fetch and XML decode, `0` on fetch or decode failure. |
-| `monit_exporter_service_check` | Service labels | Raw `<status>` event-class bitmap. `0` means no bits are set. A missing element decodes as `0`. |
+| `monit_exporter_service_check` | Service labels | Raw `<status>` event-class bitmap. `0` means no bits are set. If `<status>` is missing, no sample is emitted. |
 | `monit_service_process_pid` | `service_name` | Positive signed 32-bit decimal `<pid>` for `Process`. Missing and invalid PIDs are omitted. |
 | `monit_service_cpu_perc` | `check_name`, `type` | `cpu/percent` for `percentage`, `cpu/percenttotal` for `percentage_total`. Both use Monit's percentage scale. |
 | `monit_service_mem_bytes` | `check_name`, `type` | `memory/kilobyte` for `process`, `memory/kilobytetotal` for `process_and_children`. Both are multiplied by 1024. |
@@ -145,7 +146,7 @@ A failed fetch or parse leaves only `monit_exporter_up` among the Monit families
 | `monit_service_inode_usage` | Service labels | `inode/usage`, the used inode count. |
 | `monit_service_inode_capacity` | Service labels | `inode/total`, the total inode count. |
 | `monit_service_inode_usage_percent` | Service labels | `inode/percent`, on Monit's percentage scale. |
-| `monit_service_port_response_seconds` | Service labels | `port/responsetime` in seconds, including Monit's `-1` if a check is unavailable. The last `<port>` supplies the response time when several are present. |
+| `monit_service_port_response_seconds` | Service labels | `port/responsetime` in seconds when the check succeeded; no latency sample for an unavailable check. The last `<port>` supplies the response time when several are present. |
 | `monit_service_system_loadavg_01` | Service labels | `system/load/avg01`, the one-minute load average. |
 | `monit_service_system_loadavg_05` | Service labels | `system/load/avg05`, the five-minute load average. |
 | `monit_service_system_loadavg_15` | Service labels | `system/load/avg15`, the fifteen-minute load average. |
@@ -159,8 +160,9 @@ A failed fetch or parse leaves only `monit_exporter_up` among the Monit families
 
 The four legacy process resource families require `Process` and emit only finite, nonnegative values, including zero. The total CPU and memory series include descendants.
 For Linux and macOS, the reviewed 5.26.0 sources use physical I/O for process `write/bytes`. The later serializers put physical I/O in `write/bytes` and generic I/O in `write/bytesgeneric`.
-The block percentage, inode, port, and system gauges in this table depend on their enclosing XML element.
-With an enclosing element present, missing numeric children emit zero.
+An enclosing `<block>`, `<inode>`, `<port>`, or `<system>` alone does not produce measurements.
+Series with **service labels** also require the service name, type, and monitor state; a missing `<monitor>` is not the same as `<monitor>0</monitor>`.
+If an alert previously relied on an unavailable metric being zero, check for absence explicitly (for example, with `absent()`), or use `monit_service_probe_available` for connection checks.
 Monit 6.1.0 computes the legacy `<status>` and `<status_hint>` bitmaps from detailed events. See `src/event.h` and `src/event.c` in the [6.1.0 source][inventory-monit-610] for the bit and event definitions.
 
 #### Service coverage
@@ -203,7 +205,14 @@ Reordering configured checks can change what a probe number identifies.
 
 The wire reference is `src/http/xml.c` (`src/xml.c` in older releases) in the [official release archives][inventory-monit-dist].
 The XML element inventory was compared across the 44 published archives from 5.9 through 6.1.0.
-This is source coverage, not a runtime certification of each release or operating system.
+Earlier [5.x release sources][inventory-monit-early] show two differences that affect `/metrics`:
+
+| Monit XML | Exporter behavior |
+| --- | --- |
+| Early 5.x (e.g. 5.0.3 and 5.3.2) writes filesystem usage and capacity as `1.5 MB`; 5.4 and later use a bare number. | Both values are MiB: `1.5 MB` and `1.5` each export as `1572864` bytes. |
+| 5.0.x and 5.1.x do not report system swap usage. | No swap series; on versions that report zero swap usage, the series has value `0`. |
+
+Source coverage and the [versioned scrape tests](internal/exporter/testdata) are not runtime certification of every patch release or operating system.
 Monit 5.27 through 5.29 writes device bytes under `bytesgeneric`; the exporter maps them to the same `kind="device"` series as `bytes` in later releases.
 Monit 6.1 adds detailed service events alongside the legacy status bitmaps.
 
@@ -224,9 +233,10 @@ The tests compare successive `/metrics` responses, including a recovered event, 
 - The registry also includes the client library's Go runtime metrics and, on non-Darwin platforms, process metrics for the exporter itself.
   `promhttp_metric_handler_requests_total` counts completed scrapes by `code` (HTTP status), and `promhttp_metric_handler_requests_in_flight` gauges current scrapes without labels. [HTTP server](cmd/serve.go), [Prometheus handler instrumentation][inventory-prom-handler]
 - Each scrape emits const metrics from one report, without retaining the previous samples.
-- The [Taskfile](Taskfile.yaml) provides build, test, and lint commands. [Pull request CI](.github/workflows/test.yaml) runs the Go suite and pinned `golangci-lint`. Tests use `httptest`, Prometheus exposition comparisons, and a built CLI subprocess. [Go test command][inventory-go-test], [Prometheus exposition formats][inventory-prom-formats]
+- The [Taskfile](Taskfile.yaml) provides build, test, and lint commands. [Pull request CI](.github/workflows/test.yaml) runs the Go suite and pinned `golangci-lint`. CI also builds pinned Monit 5.0, 5.0.3, 5.29.0, 6.0.0, and 6.1.0 releases and scrapes each daemon with the exporter CLI. The Go suite uses `httptest`, Prometheus exposition comparisons, and a built CLI subprocess. [Go test command][inventory-go-test], [Prometheus exposition formats][inventory-prom-formats]
 - The [release workflow](.github/workflows/deploy.yaml) runs GoReleaser on `v*` tag pushes. The [GoReleaser configuration](.goreleaser.yaml) builds with `CGO_ENABLED=0` for Linux, macOS, and Windows on `amd64` and `arm64`. [GitHub Actions workflow syntax][inventory-actions]
 
+[inventory-monit-early]: https://snapshot.debian.org/package/monit/
 [inventory-monit-dist]: https://mmonit.com/monit/dist/
 [inventory-monit-610]: https://mmonit.com/monit/dist/monit-6.1.0.tar.gz
 [inventory-prom-exporters]: https://prometheus.io/docs/instrumenting/writing_exporters/
@@ -373,7 +383,9 @@ curl http://localhost:9388/metrics
 
 #### 수집 범위
 
-기본 `/_status`와 `/_status2` 모두 `?format=xml&level=full`을 사용하면 같은 지표를 제공합니다.
+Monit 5.x와 6.x에서는 기본 `/_status?format=xml&level=full`을 사용하세요. `/_status2`가 있는 버전에서는 두 XML 형식 모두 같은 지표명을 사용합니다.
+버전·플랫폼·서비스 구성에 따라 XML에 없는 값이나 빈 값은 노출하지 않고, 실제로 보고된 `0`은 그대로 표시합니다.
+예를 들어 스왑을 보고하지 않는 초기 5.x에서는 스왑 지표가 없고, `1.5 MB`로 보고된 파일시스템 용량은 `1572864`바이트로 표시됩니다.
 파일시스템, 디렉터리, 파일, 프로세스, 원격 호스트, 시스템, FIFO, 프로그램, 네트워크의 숫자 상태와 데몬·플랫폼 정보를 수집합니다.
 [지표 목록](#service-coverage)에서 이름, 단위, 라벨을 확인할 수 있습니다.
 업그레이드할 때는 [메트릭 마이그레이션 표](#breaking-metric-schema-migration)에 따라 쿼리, 대시보드, 알림 규칙의 이름과 임계값을 바꾸세요.
