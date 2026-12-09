@@ -114,14 +114,14 @@ In the tables below, **service labels** means `service_name`, `service_type`, an
 
 | Old metric suffix | Replacement suffix | Value and threshold conversion | Labels |
 | --- | --- | --- | --- |
-| `network_speed_bits_per_second` | `network_speed_bytes_per_second` | Bits per second to bytes per second: divide by 8 | `service_name` |
+| `network_speed_bits_per_second` | `network_speed_bytes_per_second` | Divide by 8 to convert bits per second to bytes per second | `service_name` |
 | `permission_bits` | `permission_mode` | Same integer permission mode | `service_name` |
 | `filesystem_flag_bits` | `filesystem_flags` | Same integer flags | `service_name` |
 | `inode_total` | `inode_capacity` | Same inode count gauge | Service labels |
-| `system_memory_usage_kilobytes` | `system_memory_usage_bytes` | 1024-byte units to bytes: multiply by 1024 | Service labels |
-| `system_swap_usage_kilobytes` | `system_swap_usage_bytes` | 1024-byte units to bytes: multiply by 1024 | Service labels |
-| `block_usage_bytes` (removed) | `filesystem_used_bytes` (existing) | MiB to bytes: multiply by 1048576 | Service labels → `service_name` only |
-| `block_total_bytes` (removed) | `filesystem_capacity_bytes` (existing) | MiB to bytes: multiply by 1048576 | Service labels → `service_name` only |
+| `system_memory_usage_kilobytes` | `system_memory_usage_bytes` | Multiply by 1024 to convert 1024-byte units to bytes | Service labels |
+| `system_swap_usage_kilobytes` | `system_swap_usage_bytes` | Multiply by 1024 to convert 1024-byte units to bytes | Service labels |
+| `block_usage_bytes` (removed) | `filesystem_used_bytes` (existing) | Multiply by 1048576 to convert MiB to bytes | `service_name` only, previously service labels |
+| `block_total_bytes` (removed) | `filesystem_capacity_bytes` (existing) | Multiply by 1048576 to convert MiB to bytes | `service_name` only, previously service labels |
 
 Only the two block replacements change labels, so update selectors and joins that used `service_type` or `service_monitor_status` with those gauges.
 The exporter omits each filesystem byte sample when Monit omits the corresponding `block/usage` or `block/total` XML value.
