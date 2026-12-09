@@ -62,7 +62,7 @@ func NewExporter(cfg *config.Config) (*Exporter, error) {
 	if cfg == nil {
 		return nil, ErrNilConfig
 	}
-	return &Exporter{cfg}, nil
+	return &Exporter{client: monit.NewClient(*cfg)}, nil
 }
 
 // Describe reports the fixed schema without contacting Monit.
