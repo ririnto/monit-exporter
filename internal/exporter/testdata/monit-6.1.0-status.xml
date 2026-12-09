@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monit>
+  <server><version>6.1.0</version></server>
+  <service type="0">
+    <name>rootfs</name><status>0</status><monitor>1</monitor>
+    <block><percent>18.8</percent><usage>1.5</usage><total>8.0</total></block>
+    <inode><percent>25</percent><usage>4</usage><total>16</total></inode>
+  </service>
+  <service type="4">
+    <name>api</name><status>16384</status><monitor>1</monitor>
+    <errors>
+      <event id="11" state="1"/>
+      <event id="4096" state="2"/>
+    </errors>
+    <icmp><type>ECHO</type><responsetime>0.000000</responsetime></icmp>
+    <icmp><type>ECHO</type><responsetime>-1.000000</responsetime></icmp>
+    <port>
+      <hostname>api.example.test</hostname><portnumber>443</portnumber>
+      <request><![CDATA[/ready]]></request><protocol>HTTP</protocol><type>TCP</type>
+      <responsetime>0.125000</responsetime><certificate><valid>3</valid></certificate>
+    </port>
+    <port>
+      <hostname>api.example.test</hostname><portnumber>443</portnumber>
+      <request><![CDATA[/live]]></request><protocol>HTTP</protocol><type>TCP</type>
+      <responsetime>0.250000</responsetime>
+    </port>
+  </service>
+  <service type="3">
+    <name>worker</name><status>0</status><monitor>1</monitor>
+    <unix><path>/run/worker.sock</path><protocol>DEFAULT</protocol><responsetime>0.500000</responsetime></unix>
+  </service>
+  <service type="7">
+    <name>backup</name><status>2097152</status><monitor>1</monitor>
+    <errors><event id="64" state="1"/></errors>
+    <program><started>1700000000</started><status>7</status></program>
+  </service>
+  <service type="7">
+    <name>cleanup</name><status>0</status><monitor>1</monitor>
+    <program><started>1700000010</started><status>0</status></program>
+  </service>
+  <service type="8">
+    <name>eth0</name><status>0</status><monitor>1</monitor>
+    <link><state>1</state><speed>1000000000</speed><duplex>1</duplex>
+      <download><bytes><now>256</now><total>4294967296</total></bytes><packets><now>2</now><total>44</total></packets><errors><now>0</now><total>3</total></errors></download>
+      <upload><bytes><now>0</now><total>0</total></bytes><packets><now>0</now><total>11</total></packets><errors><now>1</now><total>5</total></errors></upload>
+    </link>
+  </service>
+</monit>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<monit>
+  <server><version>6.1.0</version></server>
+  <service type="0"><name>rootfs</name><status>0</status><monitor>2</monitor></service>
+  <service type="4">
+    <name>api</name><status>0</status><monitor>1</monitor>
+    <errors/>
+    <icmp><type>ECHO</type><responsetime>0.062500</responsetime></icmp>
+  </service>
+  <service type="3"><name>worker</name><status>0</status><monitor>1</monitor></service>
+  <service type="7"><name>backup</name><status>0</status><monitor>2</monitor></service>
+  <service type="8"><name>eth0</name><status>0</status><monitor>2</monitor></service>
+</monit>

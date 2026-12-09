@@ -73,6 +73,9 @@ func TestExporter_Collect_Success(t *testing.T) {
 	}
 
 	if err := testutil.CollectAndCompare(exp, strings.NewReader(`
+# HELP monit_daemon_info Monit release information.
+# TYPE monit_daemon_info gauge
+monit_daemon_info{version="5.26.0"} 1
 # HELP monit_exporter_service_check Indicates the status field from Monit.
 # TYPE monit_exporter_service_check gauge
 monit_exporter_service_check{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 0

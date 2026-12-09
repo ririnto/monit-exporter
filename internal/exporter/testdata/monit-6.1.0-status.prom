@@ -1,0 +1,107 @@
+# HELP monit_daemon_info Monit release information.
+# TYPE monit_daemon_info gauge
+monit_daemon_info{version="6.1.0"} 1
+# HELP monit_exporter_service_check Indicates the status field from Monit.
+# TYPE monit_exporter_service_check gauge
+monit_exporter_service_check{service_monitor_status="1",service_name="api",service_type="Remote host"} 16384
+monit_exporter_service_check{service_monitor_status="1",service_name="backup",service_type="Program"} 2.097152e+06
+monit_exporter_service_check{service_monitor_status="1",service_name="cleanup",service_type="Program"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="eth0",service_type="Network"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 0
+monit_exporter_service_check{service_monitor_status="1",service_name="worker",service_type="Process"} 0
+# HELP monit_exporter_up Indicates whether the Monit endpoint is reachable (1) or not (0).
+# TYPE monit_exporter_up gauge
+monit_exporter_up 1
+# HELP monit_service_block_total_bytes Block total capacity for filesystem-based services.
+# TYPE monit_service_block_total_bytes gauge
+monit_service_block_total_bytes{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 8
+# HELP monit_service_block_usage_bytes Block usage for filesystem-based services.
+# TYPE monit_service_block_usage_bytes gauge
+monit_service_block_usage_bytes{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 1.5
+# HELP monit_service_block_usage_percent Block usage percentage for filesystem-based services.
+# TYPE monit_service_block_usage_percent gauge
+monit_service_block_usage_percent{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 18.8
+# HELP monit_service_event_state Monit state code of a reported service event.
+# TYPE monit_service_event_state gauge
+monit_service_event_state{event_id="11",service_name="api"} 1
+monit_service_event_state{event_id="4096",service_name="api"} 2
+monit_service_event_state{event_id="64",service_name="backup"} 1
+# HELP monit_service_filesystem_capacity_bytes Total filesystem capacity converted from MiB to bytes.
+# TYPE monit_service_filesystem_capacity_bytes gauge
+monit_service_filesystem_capacity_bytes{service_name="rootfs"} 8.388608e+06
+# HELP monit_service_filesystem_used_bytes Used filesystem capacity converted from MiB to bytes.
+# TYPE monit_service_filesystem_used_bytes gauge
+monit_service_filesystem_used_bytes{service_name="rootfs"} 1.572864e+06
+# HELP monit_service_inode_total Total number of inodes for filesystem-based services.
+# TYPE monit_service_inode_total gauge
+monit_service_inode_total{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 16
+# HELP monit_service_inode_usage Inode usage for filesystem-based services.
+# TYPE monit_service_inode_usage gauge
+monit_service_inode_usage{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 4
+# HELP monit_service_inode_usage_percent Inode usage percentage for filesystem-based services.
+# TYPE monit_service_inode_usage_percent gauge
+monit_service_inode_usage_percent{service_monitor_status="1",service_name="rootfs",service_type="Filesystem"} 25
+# HELP monit_service_network_bytes_per_second Interface throughput in bytes per second.
+# TYPE monit_service_network_bytes_per_second gauge
+monit_service_network_bytes_per_second{direction="download",service_name="eth0"} 256
+monit_service_network_bytes_per_second{direction="upload",service_name="eth0"} 0
+# HELP monit_service_network_bytes_total Cumulative bytes transferred by the interface.
+# TYPE monit_service_network_bytes_total counter
+monit_service_network_bytes_total{direction="download",service_name="eth0"} 4.294967296e+09
+monit_service_network_bytes_total{direction="upload",service_name="eth0"} 0
+# HELP monit_service_network_errors_per_second Interface errors per second.
+# TYPE monit_service_network_errors_per_second gauge
+monit_service_network_errors_per_second{direction="download",service_name="eth0"} 0
+monit_service_network_errors_per_second{direction="upload",service_name="eth0"} 1
+# HELP monit_service_network_errors_total Cumulative interface errors.
+# TYPE monit_service_network_errors_total counter
+monit_service_network_errors_total{direction="download",service_name="eth0"} 3
+monit_service_network_errors_total{direction="upload",service_name="eth0"} 5
+# HELP monit_service_network_full_duplex Whether the monitored link is full duplex.
+# TYPE monit_service_network_full_duplex gauge
+monit_service_network_full_duplex{service_name="eth0"} 1
+# HELP monit_service_network_link_up Whether the monitored link is up.
+# TYPE monit_service_network_link_up gauge
+monit_service_network_link_up{service_name="eth0"} 1
+# HELP monit_service_network_packets_per_second Interface packets per second.
+# TYPE monit_service_network_packets_per_second gauge
+monit_service_network_packets_per_second{direction="download",service_name="eth0"} 2
+monit_service_network_packets_per_second{direction="upload",service_name="eth0"} 0
+# HELP monit_service_network_packets_total Cumulative interface packets.
+# TYPE monit_service_network_packets_total counter
+monit_service_network_packets_total{direction="download",service_name="eth0"} 44
+monit_service_network_packets_total{direction="upload",service_name="eth0"} 11
+# HELP monit_service_network_speed_bits_per_second Reported link speed in bits per second.
+# TYPE monit_service_network_speed_bits_per_second gauge
+monit_service_network_speed_bits_per_second{service_name="eth0"} 1e+09
+# HELP monit_service_port_response_seconds Response time in seconds for port-based checks.
+# TYPE monit_service_port_response_seconds gauge
+monit_service_port_response_seconds{service_monitor_status="1",service_name="api",service_type="Remote host"} 0.25
+# HELP monit_service_probe_available Whether a Monit connection probe succeeded.
+# TYPE monit_service_probe_available gauge
+monit_service_probe_available{kind="icmp",probe="1",service_name="api"} 1
+monit_service_probe_available{kind="icmp",probe="2",service_name="api"} 0
+monit_service_probe_available{kind="port",probe="1",service_name="api"} 1
+monit_service_probe_available{kind="port",probe="2",service_name="api"} 1
+monit_service_probe_available{kind="unix",probe="1",service_name="worker"} 1
+# HELP monit_service_probe_certificate_validity_seconds Remaining certificate validity in seconds, at whole-day precision.
+# TYPE monit_service_probe_certificate_validity_seconds gauge
+monit_service_probe_certificate_validity_seconds{kind="port",probe="1",service_name="api"} 259200
+# HELP monit_service_probe_port Destination port number of a network probe.
+# TYPE monit_service_probe_port gauge
+monit_service_probe_port{kind="port",probe="1",service_name="api"} 443
+monit_service_probe_port{kind="port",probe="2",service_name="api"} 443
+# HELP monit_service_probe_response_seconds Response time of a successful connection probe in seconds.
+# TYPE monit_service_probe_response_seconds gauge
+monit_service_probe_response_seconds{kind="icmp",probe="1",service_name="api"} 0
+monit_service_probe_response_seconds{kind="port",probe="1",service_name="api"} 0.125
+monit_service_probe_response_seconds{kind="port",probe="2",service_name="api"} 0.25
+monit_service_probe_response_seconds{kind="unix",probe="1",service_name="worker"} 0.5
+# HELP monit_service_program_exit_status Exit status of the monitored program.
+# TYPE monit_service_program_exit_status gauge
+monit_service_program_exit_status{service_name="backup"} 7
+monit_service_program_exit_status{service_name="cleanup"} 0
+# HELP monit_service_program_started_timestamp_seconds Last program start time in Unix seconds.
+# TYPE monit_service_program_started_timestamp_seconds gauge
+monit_service_program_started_timestamp_seconds{service_name="backup"} 1.7e+09
+monit_service_program_started_timestamp_seconds{service_name="cleanup"} 1.70000001e+09

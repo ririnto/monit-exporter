@@ -127,6 +127,16 @@ func TestParseMonitStatus_Success(t *testing.T) {
 	}
 }
 
+func TestParseMonitStatus_Format2(t *testing.T) {
+	report, err := ParseMonitStatus([]byte(`<monit version="6.1.0" incarnation="120"><server/><services><service name="worker"><type>3</type></service></services><servicegroups><servicegroup name="group"><service>worker</service></servicegroup></servicegroups></monit>`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if report.Server.Version != "6.1.0" || report.Server.Incarnation != "120" || len(report.Services) != 1 || report.Services[0].Name != "worker" || report.Services[0].Type != 3 {
+		t.Fatalf("unexpected report: %+v", report)
+	}
+}
+
 func TestParseMonitStatus_Error(t *testing.T) {
 	t.Parallel()
 
