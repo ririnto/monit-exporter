@@ -106,29 +106,9 @@ Use `/_status2?format=xml&level=full` only on releases that provide it; the earl
 Both XML layouts use the same metric names. Each scrape emits only the values and labels available in that response.
 An absent or empty measurement produces no series; an explicit zero is reported. No version switch is needed.
 
-#### Breaking metric schema migration
-
-The `monit_service_` prefix applies to both columns of metric names below.
-Update PromQL queries, dashboards, and alert rules to use the replacement names and convert thresholds by the same factor as sample values.
-All other metric names are unchanged.
-In the tables below, **service labels** means `service_name`, `service_type`, and `service_monitor_status`.
-
-| Old metric suffix | Replacement suffix | Value and threshold conversion | Labels |
-| --- | --- | --- | --- |
-| `network_speed_bits_per_second` | `network_speed_bytes_per_second` | Divide by 8 to convert bits per second to bytes per second | `service_name` |
-| `permission_bits` | `permission_mode` | Same integer permission mode | `service_name` |
-| `filesystem_flag_bits` | `filesystem_flags` | Same integer flags | `service_name` |
-| `inode_total` | `inode_capacity` | Same inode count gauge | Service labels |
-| `system_memory_usage_kilobytes` | `system_memory_usage_bytes` | Multiply by 1024 to convert 1024-byte units to bytes | Service labels |
-| `system_swap_usage_kilobytes` | `system_swap_usage_bytes` | Multiply by 1024 to convert 1024-byte units to bytes | Service labels |
-| `block_usage_bytes` (removed) | `filesystem_used_bytes` (existing) | Multiply by 1048576 to convert MiB to bytes | `service_name` only, previously service labels |
-| `block_total_bytes` (removed) | `filesystem_capacity_bytes` (existing) | Multiply by 1048576 to convert MiB to bytes | `service_name` only, previously service labels |
-
-Only the two block replacements change labels, so update selectors and joins that used `service_type` or `service_monitor_status` with those gauges.
-The exporter omits each filesystem byte sample when Monit omits the corresponding `block/usage` or `block/total` XML value.
-
 #### Core gauges
 
+**Service labels** are `service_name`, `service_type`, and `service_monitor_status`.
 Both `service_name` and `check_name` carry the XML service name. `service_type` uses the names in the coverage table or `unknown` for an unrecognized type code.
 `service_monitor_status` is the decimal string from `<monitor>`. Monit defines `0` as unmonitored, `1` as monitored, `2` as initializing, and `4` as the waiting flag in `src/monit.h`.
 A failed fetch or parse leaves only `monit_exporter_up` among the Monit families. [Metric definitions and collection](internal/exporter/exporter.go)
@@ -162,7 +142,6 @@ The four legacy process resource families require `Process` and emit only finite
 For Linux and macOS, the reviewed 5.26.0 sources use physical I/O for process `write/bytes`. The later serializers put physical I/O in `write/bytes` and generic I/O in `write/bytesgeneric`.
 An enclosing `<block>`, `<inode>`, `<port>`, or `<system>` alone does not produce measurements.
 Series with **service labels** also require the service name, type, and monitor state; a missing `<monitor>` is not the same as `<monitor>0</monitor>`.
-If an alert previously relied on an unavailable metric being zero, check for absence explicitly (for example, with `absent()`), or use `monit_service_probe_available` for connection checks.
 Monit 6.1.0 computes the legacy `<status>` and `<status_hint>` bitmaps from detailed events. See `src/event.h` and `src/event.c` in the [6.1.0 source][inventory-monit-610] for the bit and event definitions.
 
 #### Service coverage
@@ -389,9 +368,7 @@ Monit 5.x와 6.x에서는 기본 `/_status?format=xml&level=full`을 사용하�
 예를 들어 스왑을 보고하지 않는 초기 5.x에서는 스왑 지표가 없고, `1.5 MB`로 보고된 파일시스템 용량은 `1572864`바이트로 표시됩니다.
 파일시스템, 디렉터리, 파일, 프로세스, 원격 호스트, 시스템, FIFO, 프로그램, 네트워크의 숫자 상태와 데몬·플랫폼 정보를 수집합니다.
 [지표 목록](#service-coverage)에서 이름, 단위, 라벨을 확인할 수 있습니다.
-업그레이드할 때는 [메트릭 마이그레이션 표](#breaking-metric-schema-migration)에 따라 쿼리, 대시보드, 알림 규칙의 이름과 임계값을 바꾸세요.
-삭제된 블록 사용량과 용량 지표는 각각 `monit_service_filesystem_used_bytes`와 `monit_service_filesystem_capacity_bytes`로 바꾸고 기존 MiB 임계값에 1048576을 곱하세요.
-두 파일시스템 지표의 라벨은 `service_name`뿐이며, Monit XML에 해당 값이 없으면 샘플을 노출하지 않습니다.
+파일시스템 사용량과 용량 지표의 라벨은 `service_name`뿐이며, Monit XML에 해당 값이 없으면 샘플을 노출하지 않습니다.
 포트·ICMP·Unix 소켓은 종류별 번호로 구분하며 실패한 검사는 지연 시간 대신 `monit_service_probe_available` 값 `0`으로 표시합니다.
 프로그램 출력, 요청 내용, 자격 증명은 내보내지 않습니다.
 
