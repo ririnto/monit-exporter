@@ -173,7 +173,8 @@ Monit 6.1.0은 상세 이벤트에서 기존 `<status>`와 `<status_hint>` 비�
 
 별도 표기가 없으면 아래 메트릭에는 `service_name` 라벨이 붙습니다.
 이 표에서는 메트릭 이름의 `monit_` 접두어를 생략합니다.
-중괄호 안의 각 항목은 메트릭 이름의 접미사입니다.
+중괄호 안에는 메트릭 이름에 붙일 수 있는 접미사 후보만 나열합니다.
+Prometheus 라벨은 위의 기본 규칙과 표의 마지막 열에서 확인할 수 있습니다.
 
 | XML 범위 | 메트릭 계열 | 값 또는 라벨 |
 | --- | --- | --- |
@@ -185,7 +186,8 @@ Monit 6.1.0은 상세 이벤트에서 기존 `<status>`와 `<status_hint>` 비�
 | | | Monit이 이벤트를 지우면 해당 시계열이 사라집니다. |
 | 파일시스템 (0) | `service_filesystem_{used_bytes,capacity_bytes,flags,io_seconds_per_second}` | 사용량과 전체 용량은 바이트 단위이고, `flags`는 이전 Monit 릴리스가 보고하는 정수입니다. |
 | 파일시스템 I/O 시간 | `service_filesystem_io_seconds_per_second` | `kind`는 `read`, `write`, `wait`, `run` 중 하나입니다. |
-| | | XML의 값은 1초당 I/O에 소요된 밀리초입니다. |
+| | | XML은 1초당 I/O에 소요된 전체 시간을 밀리초 단위로 보고합니다. |
+| | | 개별 I/O 작업의 지연 시간은 이 값의 측정 범위 밖입니다. |
 | 파일시스템, 디렉터리 (1), 파일 (2), FIFO (6) | `service_{permission_mode,uid,gid}` | 권한 모드는 정수이므로 8진수 `750`은 10진수 `488`로 노출합니다. |
 | 디렉터리, 파일, FIFO | `service_file_{hard_links,timestamp_seconds}` | 타임스탬프의 `kind`는 `access`, `change`, `modify` 또는 이전 단일 타임스탬프의 `legacy`입니다. |
 | 파일 | `service_file_size_bytes` | 현재 파일 길이. |
@@ -235,7 +237,7 @@ Monit 6.1은 기존 상태 비트맵에 상세 서비스 이벤트를 추가합�
 예를 들어 Monit은 파일시스템 블록 크기와 root용 예약 공간을 텍스트 출력에 표시하지만 XML에는 포함하지 않습니다.
 링크 포화도는 바이트 전송률과 링크 속도로 계산할 수 있습니다.
 프로그램 원본 출력, 요청 내용, 인증 정보, 경로, 다이제스트, cron 표현식, 마운트 옵션 문자열, 서비스 그룹 설정은 라벨로 노출하지 않습니다.
-내용 일치 검사와 그 밖의 설정된 검사는 상태 비트나 상세 이벤트에 반영됩니다.
+내용 일치 검사와 그 밖의 설정된 검사 결과는 상태 비트나 상세 이벤트 형태로만 노출됩니다.
 
 [버전별 XML 및 Prometheus 테스트 데이터](internal/exporter/testdata)는 공개된 XML 형식을 바탕으로 만든 테스트용 서비스와 값을 사용합니다.
 테스트는 연속된 `/metrics` 응답을 비교하며, 이벤트 해소, 검사 제거, 사용할 수 없는 링크, ISO-8859-1 서비스 이름, 성공한 프로그램 종료를 확인합니다.
@@ -243,7 +245,7 @@ Monit 6.1은 기존 상태 비트맵에 상세 서비스 이벤트를 추가합�
 ### 동작과 호환성
 
 - `monit-exporter serve`는 명령줄 플래그를 사용하고 기본적으로 `localhost:9388`에서 수신하며 `promhttp`로 `/metrics`를 제공합니다.
-  스크레이프 요청마다 Monit 대상 한 곳에 접속하며 기본 인증을 지원합니다.
+  스크레이프 요청마다 기본 인증을 사용해 Monit 대상 한 곳에서 상태를 가져옵니다.
   타임아웃은 5초이고 TLS 검증은 기본적으로 켜져 있습니다.
   HTTP 또는 XML 오류가 발생해도 익스포터는 스크레이프에 응답할 수 있으며, `monit_exporter_up`은 `0`으로 표시합니다.
   [CLI](cmd/root.go), [HTTP 서버](cmd/serve.go), [Monit 클라이언트](internal/monit/monit.go), [Prometheus 익스포터 안내][inventory-prom-exporters]
